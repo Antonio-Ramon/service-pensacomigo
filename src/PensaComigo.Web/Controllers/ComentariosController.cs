@@ -21,6 +21,7 @@ namespace PensaComigo.Web.Controllers;
 [Route("api/v1/posts/{postId:guid}/comentarios")]
 public class ComentariosController(ISender mediator, HashVisitante hash) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpPost]
     public async Task<ActionResult<ComentarioResponse>> Criar(
         Guid postId, CriarComentarioRequest req, CancellationToken ct)
@@ -34,6 +35,7 @@ public class ComentariosController(ISender mediator, HashVisitante hash) : Contr
     }
 
     /// <summary>Conversa do post (pública). Só aprovados, raízes paginadas com suas respostas.</summary>
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<Pagina<ComentarioListaResponse>>> Listar(
         Guid postId, [FromQuery] GridifyQuery consulta, CancellationToken ct) =>

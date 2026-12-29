@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using PensaComigo.Application.Curtidas.Curtir;
@@ -14,6 +15,7 @@ namespace PensaComigo.Web.Controllers;
 [Route("api/v1/posts/{postId:guid}/curtidas")]
 public class CurtidasController(ISender mediator, HashVisitante hash) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpPost]
     public async Task<IActionResult> Curtir(Guid postId, CancellationToken ct)
     {
@@ -22,6 +24,7 @@ public class CurtidasController(ISender mediator, HashVisitante hash) : Controll
         return NoContent();
     }
 
+    [AllowAnonymous]
     [HttpDelete]
     public async Task<IActionResult> Descurtir(Guid postId, CancellationToken ct)
     {

@@ -22,6 +22,7 @@ public class AuthController(
 
     /// <summary>Controller magro: recebe, delega ao MediatR, devolve. Zero regra aqui.</summary>
     [HttpPost("login")]
+    [AllowAnonymous]
     public async Task<ActionResult<LoginResponse>> Login(
         LoginGoogleCommand command, CancellationToken ct) =>
         Ok(await mediator.Send(command, ct));

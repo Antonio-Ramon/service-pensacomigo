@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace PensaComigo.Web.Realtime;
@@ -11,6 +12,7 @@ namespace PensaComigo.Web.Realtime;
 /// exigir JWT tiraria o realtime justamente de quem o usa.
 /// </para>
 /// </summary>
+[AllowAnonymous]
 public class TempoRealHub : Hub
 {
     public Task Entrar(Guid postId) => Groups.AddToGroupAsync(Context.ConnectionId, Grupo(postId));
