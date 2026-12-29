@@ -26,6 +26,7 @@ Stack: **.NET 10**, EF Core 10 + Npgsql (PostgreSQL), MediatR 14, FluentValidati
 - Trabalhe em branch e abra PR. Nunca faça merge, push na `main` nem force-push.
 - Nunca rode nada contra produção (Supabase, Cloud Run). `dotnet ef database update` só em banco local.
 - Antes de abrir o PR, rode build, `dotnet format --verify-no-changes` e as duas suítes. Cole o resultado no PR e diga o que não verificou.
+- Mexeu em rota ou acesso? Atualize o `FEATURE_MAP.md`; um teste compara o mapa com as rotas reais. Comece por ele para achar o código de uma funcionalidade.
 - Se um check falhar, conserte a causa. Não enfraqueça o check nem o teste.
 - Em conflito entre uma skill e a convenção deste repo, a convenção vence. Aponte a divergência.
 
