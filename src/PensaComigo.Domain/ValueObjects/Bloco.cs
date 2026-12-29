@@ -10,7 +10,7 @@ namespace PensaComigo.Domain.ValueObjects;
 public class Bloco
 {
     public string Id { get; set; } = Guid.NewGuid().ToString();
-    public TipoBloco Tipo {  get; set; }
+    public TipoBloco Tipo { get; set; }
     public int Ordem { get; set; }
 
     // --- Tipo: Texto ---
