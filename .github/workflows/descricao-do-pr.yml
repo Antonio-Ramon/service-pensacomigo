@@ -1,0 +1,28 @@
+name: Descrição do PR
+
+# pull_request_target roda o validador da main: quem abre o PR não altera o próprio juiz.
+# Por isso este workflow NUNCA pode fazer checkout nem executar código do PR.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: descricao-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  descricao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # O texto do PR não é confiável: entra por variável de ambiente, nunca interpolado no comando.
+      - run: dotnet run --project tools/PensaComigo.Evidencia -- descricao
+        env:
+          DESCRICAO_PR: ${{ github.event.pull_request.body }}

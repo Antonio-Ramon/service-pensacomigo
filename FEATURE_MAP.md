@@ -8,17 +8,17 @@ O que a API oferece, quem pode chamar e onde está o código. O `id` é o vocabu
 
 | id | O que faz | Código | Testes |
 |---|---|---|---|
-| `auth` | Login com Google, sessão e logout | `src/PensaComigo.Application/Auth`, `src/PensaComigo.Web/Auth` | `AuthFluxoTests` |
-| `autores` | Lista pública de autores | `src/PensaComigo.Application/Autores` | `AutoresTests` |
-| `comentarios` | Comentar sem conta, listar e moderar | `src/PensaComigo.Application/Comentarios` | `ComentariosTests` |
-| `curtidas` | Curtir e descurtir sem conta | `src/PensaComigo.Application/Curtidas`, `src/PensaComigo.Web/Visitantes` | `CurtidasTests` |
-| `etapas` | Catálogo público da trilha de leitura | `src/PensaComigo.Application/Etapas` | `EditorTests` |
-| `imagens` | Upload de imagem | `src/PensaComigo.Application/Imagens`, `src/PensaComigo.Web/Storage` | `ImagensTests` |
-| `links` | Prévia de link externo | `src/PensaComigo.Application/Links`, `src/PensaComigo.Web/Links` | `BuscadorPaginaExternaTests`, `ExtratorOpenGraphTests`, `GuardaSsrfTests` |
-| `posts` | Feed, leitura e edição de posts | `src/PensaComigo.Application/Posts` | `PostsTests`, `EditorTests` |
-| `tags` | Listar, criar e apagar tags | `src/PensaComigo.Application/Tags` | `TagsTests` |
+| `auth` | Login com Google, sessão e logout | `src/PensaComigo.Application/Auth`, `src/PensaComigo.Web/Auth`, `src/PensaComigo.Web/Controllers/AuthController.cs` | `AuthFluxoTests` |
+| `autores` | Lista pública de autores | `src/PensaComigo.Application/Autores`, `src/PensaComigo.Web/Controllers/AutoresController.cs` | `AutoresTests` |
+| `comentarios` | Comentar sem conta, listar e moderar | `src/PensaComigo.Application/Comentarios`, `src/PensaComigo.Web/Controllers/ComentariosController.cs` | `ComentariosTests` |
+| `curtidas` | Curtir e descurtir sem conta | `src/PensaComigo.Application/Curtidas`, `src/PensaComigo.Web/Visitantes`, `src/PensaComigo.Web/Controllers/CurtidasController.cs` | `CurtidasTests` |
+| `etapas` | Catálogo público da trilha de leitura | `src/PensaComigo.Application/Etapas`, `src/PensaComigo.Web/Controllers/EtapasController.cs` | `EditorTests` |
+| `imagens` | Upload de imagem | `src/PensaComigo.Application/Imagens`, `src/PensaComigo.Web/Storage`, `src/PensaComigo.Web/Controllers/ImagensController.cs` | `ImagensTests` |
+| `links` | Prévia de link externo | `src/PensaComigo.Application/Links`, `src/PensaComigo.Web/Links`, `src/PensaComigo.Web/Controllers/LinksController.cs` | `BuscadorPaginaExternaTests`, `ExtratorOpenGraphTests`, `GuardaSsrfTests` |
+| `posts` | Feed, leitura e edição de posts | `src/PensaComigo.Application/Posts`, `src/PensaComigo.Web/Controllers/PostsController.cs` | `PostsTests`, `EditorTests` |
+| `tags` | Listar, criar e apagar tags | `src/PensaComigo.Application/Tags`, `src/PensaComigo.Web/Controllers/TagsController.cs` | `TagsTests` |
 | `tempo-real` | Avisos ao vivo por SignalR | `src/PensaComigo.Web/Realtime` | `EventoDeCurtidaTests`, `EventoDePostTests` |
-| `usuarios` | Perfil de quem está logado | `src/PensaComigo.Application/Usuarios` | `UsuariosTests` |
+| `usuarios` | Perfil de quem está logado | `src/PensaComigo.Application/Usuarios`, `src/PensaComigo.Web/Controllers/UsuariosController.cs` | `UsuariosTests` |
 
 ## Rotas
 

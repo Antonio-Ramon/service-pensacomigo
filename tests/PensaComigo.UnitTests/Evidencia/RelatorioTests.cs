@@ -1,0 +1,88 @@
+using PensaComigo.Evidencia;
+
+namespace PensaComigo.UnitTests.Evidencia;
+
+public class RelatorioTests
+{
+    private static readonly MapaDeFuncionalidades Mapa = new("""
+        ## Funcionalidades
+
+        | id | O que faz | Código | Testes |
+        |---|---|---|---|
+        | `tags` | Tags | `src/App/Tags`, `src/Web/TagsController.cs` | `TagsTests` |
+        | `posts` | Posts | `src/App/Posts` | `PostsTests` |
+
+        ## Rotas
+
+        | id | Método | Rota | Acesso |
+        |---|---|---|---|
+        | `tags` | GET | `/api/v1/tags` | público |
+        | `posts` | POST | `/api/v1/posts` | logado |
+        """);
+
+    private const string Trx = """
+        <TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+          <Results>
+            <UnitTestResult testName="Passa" outcome="Passed" />
+            <UnitTestResult testName="Quebra(&quot;`x`&#10;y&quot;)" outcome="Failed" />
+          </Results>
+          <ResultSummary><Counters total="5" executed="4" passed="3" failed="1" /></ResultSummary>
+        </TestRun>
+        """;
+
+    private static string Gerar(string[] arquivos, params Check[] checks) =>
+        Relatorio.Gerar(Mapa, arquivos, checks, "abc123");
+
+    [Fact]
+    public void Mostra_contagem_e_nome_do_teste_que_reprovou()
+    {
+        var md = Gerar([], new Check("Testes unitários", "failure", true, Trx));
+
+        Assert.Contains("| Testes unitários | ❌ reprovado | 3 | 1 | 1 |", md);
+        Assert.Contains("- `Quebra(\"'x' y\")`\n", md);
+        Assert.DoesNotContain("`Passa`", md);
+        Assert.Contains("`abc123`", md);
+    }
+
+    [Fact]
+    public void Job_de_teste_sem_trx_nao_parece_aprovado()
+    {
+        var md = Gerar([], new Check("Testes de integração", "failure", true));
+
+        Assert.Contains("| ❌ reprovado | sem resultado | sem resultado | sem resultado |", md);
+    }
+
+    [Theory]
+    [InlineData("src/App/Tags/Criar/CriarTagCommand.cs")]
+    [InlineData("src/Web/TagsController.cs")]
+    [InlineData("tests/IntegrationTests/TagsTests.cs")]
+    public void Lista_so_as_rotas_da_funcionalidade_tocada(string arquivo)
+    {
+        var md = Gerar([arquivo]);
+
+        Assert.Contains("| `tags` | `GET /api/v1/tags` | público |", md);
+        Assert.DoesNotContain("`posts`", md);
+        Assert.DoesNotContain("Código compartilhado", md);
+    }
+
+    [Theory]
+    [InlineData("src/Web/Program.cs")]
+    [InlineData("src/App/TagsAntigas/X.cs")]
+    public void Codigo_sem_dono_e_avisado_como_compartilhado(string arquivo)
+    {
+        var md = Gerar([arquivo]);
+
+        Assert.Contains("Código compartilhado", md);
+        Assert.Contains($"- `{arquivo}`", md);
+        Assert.DoesNotContain("`tags`", md);
+    }
+
+    [Fact]
+    public void Documentacao_nao_toca_funcionalidade()
+    {
+        var md = Gerar(["README.md"]);
+
+        Assert.Contains("Nenhuma, segundo o `FEATURE_MAP.md`.", md);
+        Assert.DoesNotContain("Código compartilhado", md);
+    }
+}

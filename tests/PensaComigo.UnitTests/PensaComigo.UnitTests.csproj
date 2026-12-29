@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PensaComigo.Application\PensaComigo.Application.csproj" />
     <ProjectReference Include="..\..\src\PensaComigo.Domain\PensaComigo.Domain.csproj" />
+    <ProjectReference Include="..\..\tools\PensaComigo.Evidencia\PensaComigo.Evidencia.csproj" />
   </ItemGroup>
 
   <ItemGroup>
