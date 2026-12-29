@@ -1,9 +1,10 @@
 name: Descrição do PR
 
-# pull_request_target roda o validador da main: quem abre o PR não altera o próprio juiz.
-# Por isso este workflow NUNCA pode fazer checkout nem executar código do PR.
+# O validador vem da main (ref abaixo), não do PR. Este arquivo, porém, vem do PR: mudança
+# nele aparece no diff e precisa de revisão. `pull_request_target` fecharia essa brecha, mas o
+# GitHub o bloqueia por padrão em repositório público.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
@@ -19,6 +20,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
