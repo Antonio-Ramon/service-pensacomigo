@@ -1,4 +1,5 @@
 using System.Net;
+using CsCheck;
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
@@ -129,6 +130,32 @@ public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
 
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
+
+    /// <summary>
+    /// Modelo: o conjunto de quem curte agora. Uma requisição por vez; a corrida do mesmo visitante
+    /// é limite conhecido, anotado no <c>CurtirPostCommandHandler</c>.
+    /// </summary>
+    [Fact]
+    public Task Contador_bate_com_o_conjunto_de_quem_curte() =>
+        Gen.Select(Gen.Int[0, 2], Gen.Bool).Array[1, 12].SampleAsync(async passos =>
+        {
+            var post = await CriarPostAsync();
+            var visitantes = Enumerable.Range(0, 3).Select(_ => ClienteVisitante()).ToArray();
+            var curtindo = new HashSet<int>();
+
+            foreach (var (visitante, curtir) in passos)
+            {
+                var url = $"/api/v1/posts/{post.Id}/curtidas";
+                var resp = curtir
+                    ? await visitantes[visitante].PostAsync(url, null)
+                    : await visitantes[visitante].DeleteAsync(url);
+                if (curtir) curtindo.Add(visitante); else curtindo.Remove(visitante);
+
+                Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
+                Assert.Equal(curtindo.Count, await ContadorAsync(post.Id));
+                Assert.Equal(curtindo.Count, await ContarLikesAsync(post.Id));
+            }
+        }, iter: 25, threads: 1);
 
     private async Task<int> ContarLikesAsync(Guid postId)
     {

@@ -22,6 +22,9 @@ public static partial class GeradorSlug
         return NaoAlfanumerico().Replace(semAcento.ToString(), "-").Trim('-');
     }
 
+    /// <summary>Falso para texto só de emoji, símbolo ou alfabeto não latino: o slug sairia vazio.</summary>
+    public static bool TemSlug(string texto) => Gerar(texto).Length > 0;
+
     /// <summary>
     /// Primeiro slug livre: "post", "post-2", "post-3"... <paramref name="ocupados"/> são os
     /// slugs já existentes (o handler busca uma vez, por prefixo, antes de chamar).
