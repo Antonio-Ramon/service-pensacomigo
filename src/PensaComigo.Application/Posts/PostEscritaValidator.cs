@@ -1,4 +1,5 @@
 using FluentValidation;
+using PensaComigo.Application.Common;
 using PensaComigo.Domain.Enums;
 using PensaComigo.Domain.ValueObjects;
 
@@ -16,9 +17,12 @@ public abstract class PostEscritaValidator<T> : AbstractValidator<T> where T : I
 {
     protected PostEscritaValidator()
     {
+        // O Must deixa passar texto em branco: o NotEmpty já acusa, e a mensagem não se repete.
         RuleFor(c => c.Titulo)
             .NotEmpty().WithMessage("O título é obrigatório.")
-            .MaximumLength(200).WithMessage("O título tem no máximo 200 caracteres.");
+            .MaximumLength(200).WithMessage("O título tem no máximo 200 caracteres.")
+            .Must(t => string.IsNullOrWhiteSpace(t) || GeradorSlug.TemSlug(t))
+            .WithMessage("O título precisa ter pelo menos uma letra de A a Z ou um número.");
 
         RuleFor(c => c.ImagemCapa)
             .NotEmpty().WithMessage("A imagem de capa é obrigatória.");
