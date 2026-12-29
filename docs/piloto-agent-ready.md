@@ -8,7 +8,7 @@
 |---|---|---|
 | 1. Fundação | `global.json`, `.gitattributes`, pacotes, `CLAUDE.md`, CI | build sem aviso e três jobs verdes |
 | 2. Mapa e acesso | `FEATURE_MAP.md` conferido por teste; 401/403 em cada rota protegida; todo endpoint declara `[Authorize]` ou `[AllowAnonymous]` | cada trava é quebrada de propósito e reprova |
-| 3. Evidência | template de PR e script de evidência | PR sem evidência reprova |
+| 3. Evidência | relatório gerado pelo CI e comentado no PR; template com resumo, fluxo e não verificado | descrição incompleta reprova |
 | 4. Propriedades | slug, sanitização de HTML, guarda SSRF, rate limit, contador de curtidas | cada propriedade falha com a regra quebrada |
 | 5. Padrões | analyzers e testes de arquitetura | violação nova reprova |
 
