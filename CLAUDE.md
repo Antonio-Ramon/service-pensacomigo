@@ -12,13 +12,28 @@ dotnet run --project src/PensaComigo.Web                  # sobe a API (Swagger 
 dotnet test                                               # roda unit + integration tests
 dotnet test tests/PensaComigo.UnitTests                   # só um projeto de teste
 dotnet test --filter "FullyQualifiedName~NomeDoTeste"     # um teste específico (xUnit)
+dotnet format service-pensacomigo.slnx                     # corrige a formatação (o CI reprova se faltar)
 dotnet ef migrations add <Nome> -p src/PensaComigo.Persistence -s src/PensaComigo.Web
 dotnet ef database update -p src/PensaComigo.Persistence -s src/PensaComigo.Web
 ```
 
+Os testes de integração exigem Docker rodando (Postgres real via Testcontainers). O `global.json` fixa o SDK 10.
+
 Stack: **.NET 10**, EF Core 10 + Npgsql (PostgreSQL), MediatR 14, FluentValidation 12, JWT Bearer, Swashbuckle/Swagger, xUnit. Nullable e ImplicitUsings habilitados em todos os projetos. Idioma do domínio e commits: **pt-br**.
 
+## Regras para agentes
+
+- Trabalhe em branch e abra PR. Nunca faça merge, push na `main` nem force-push.
+- Nunca rode nada contra produção (Supabase, Cloud Run). `dotnet ef database update` só em banco local.
+- Antes de abrir o PR, rode build, `dotnet format --verify-no-changes` e as duas suítes. Cole o resultado no PR e diga o que não verificou.
+- Se um check falhar, conserte a causa. Não enfraqueça o check nem o teste.
+- Em conflito entre uma skill e a convenção deste repo, a convenção vence. Aponte a divergência.
+
 ## Agent skills
+
+### Skills oficiais de .NET
+
+Linguagem: C# em .NET 10 (LTS, suporte até nov/2028). Fonte: [`dotnet/skills`](https://github.com/dotnet/skills), mantido pelo time do .NET, consultado em 2026-12-29. Plugins: `dotnet`, `dotnet-test`, `dotnet-data`, `dotnet-diag`. Documentação oficial via [Microsoft Learn MCP](https://learn.microsoft.com/en-us/training/support/mcp).
 
 ### Issue tracker
 
@@ -30,7 +45,7 @@ Cinco labels canônicos padrão (`needs-triage`, `needs-info`, `ready-for-agent`
 
 ### Domain docs
 
-Single-context: `CONTEXT.md` na raiz + `docs/adr/`. See `docs/agents/domain.md`.
+Single-context: `CONTEXT.md` na raiz (ainda não existe) + `docs/adr/`. See `docs/agents/domain.md`.
 
 ## Atribuição em commits e PRs
 
@@ -51,7 +66,7 @@ Clean Architecture em 5 projetos. Direção de dependência (o que importa):
 - **Application** — referencia só Domain. CQRS via MediatR (handlers, commands/queries) e validação via FluentValidation. É a camada central onde as regras de caso de uso vivem.
 - **Persistence** — referencia Application + Domain. EF Core `DbContext`, configurações e migrations. Provider PostgreSQL.
 - **Shared** — referencia Application + Domain. Contratos/DTOs cruzados.
-- **Web** — host ASP.NET Core (controllers em `Controllers/`, ainda a criar). Referencia Application + Persistence + Shared. `Program.cs` é minimalista; DI, auth e pipeline ainda estão sendo montados.
+- **Web** — host ASP.NET Core (controllers em `Controllers/`, hub SignalR em `/hubs/tempo-real`). Referencia Application + Persistence + Shared. DI, auth e pipeline ficam no `Program.cs`.
 
 ## Convenções específicas que precisam de contexto
 

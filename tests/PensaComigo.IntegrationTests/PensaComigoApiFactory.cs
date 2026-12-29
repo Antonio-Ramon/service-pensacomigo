@@ -13,8 +13,7 @@ namespace PensaComigo.IntegrationTests;
 /// </summary>
 public sealed class PensaComigoApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder()
-        .WithImage("postgres:16-alpine")
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine")
         .Build();
 
     // Roda o Program.cs, mas troca a connection string "Default" pela do container.
