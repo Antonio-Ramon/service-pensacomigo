@@ -25,9 +25,10 @@ Stack: **.NET 10**, EF Core 10 + Npgsql (PostgreSQL), MediatR 14, FluentValidati
 
 - Trabalhe em branch e abra PR. Nunca faça merge, push na `main` nem force-push.
 - Nunca rode nada contra produção (Supabase, Cloud Run). `dotnet ef database update` só em banco local.
-- Antes de abrir o PR, rode build, `dotnet format --verify-no-changes` e as duas suítes. O CI comenta o relatório de execução no PR; você preenche o template, inclusive "Não verificado".
+- Antes de abrir o PR, rode build, `dotnet format --verify-no-changes --severity error` e as duas suítes. O CI comenta o relatório de execução no PR; você preenche o template, inclusive "Não verificado".
 - Mexeu em rota ou acesso? Atualize o `FEATURE_MAP.md`; um teste compara o mapa com as rotas reais. Comece por ele para achar o código de uma funcionalidade.
 - Mudou uma regra pura (slug, sanitização, SSRF, limite)? Atualize a propriedade em `tests/PensaComigo.UnitTests/Propriedades` e veja-a falhar com a regra quebrada. Para repetir um caso que falhou, rode com `CsCheck_Seed=<semente do log>`.
+- As HARD RULES estão em `docs/regras-hard.md`. Não aumente lista de exceção em teste de arquitetura sem o dono pedir.
 - Se um check falhar, conserte a causa. Não enfraqueça o check nem o teste.
 - Em conflito entre uma skill e a convenção deste repo, a convenção vence. Aponte a divergência.
 
