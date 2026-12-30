@@ -22,7 +22,8 @@ public static class Programa
                         new Check("Testes de integração", Variavel("RESULTADO_INTEGRACAO"), true, Trx(pastaTrx, "integracao")),
                         new Check("Testes ponta a ponta", Variavel("RESULTADO_E2E"), true, Trx(pastaTrx, "e2e")),
                     ],
-                    Variavel("COMMIT")));
+                    Variavel("COMMIT"),
+                    File.ReadAllText("docs/fluxo-do-post.md")));
                 return 0;
 
             default:

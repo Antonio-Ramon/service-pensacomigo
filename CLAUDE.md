@@ -30,6 +30,7 @@ Stack: **.NET 10**, EF Core 10 + Npgsql (PostgreSQL), MediatR 14, FluentValidati
 - Mexeu em rota ou acesso? Atualize o `FEATURE_MAP.md`; um teste compara o mapa com as rotas reais. Comece por ele para achar o código de uma funcionalidade.
 - Mudou uma regra pura (slug, sanitização, SSRF, limite)? Atualize a propriedade em `tests/PensaComigo.UnitTests/Propriedades` e veja-a falhar com a regra quebrada. Para repetir um caso que falhou, rode com `CsCheck_Seed=<semente do log>`.
 - E2E: jornada com vários passos vai em `JornadasTests`; regra de uma requisição fica na integração. Destino externo novo precisa de resposta em `InternetFalsa`, senão o teste reprova.
+- Mudou estado, data ou anúncio do post? Edite a tabela em `FluxoDoPost.cs` e gere o diagrama de novo (comando em `docs/fluxo-do-post.md`). Handler não decide transição.
 - As HARD RULES estão em `docs/regras-hard.md`. Não aumente lista de exceção em teste de arquitetura sem o dono pedir.
 - Se um check falhar, conserte a causa. Não enfraqueça o check nem o teste.
 - Em conflito entre uma skill e a convenção deste repo, a convenção vence. Aponte a divergência.

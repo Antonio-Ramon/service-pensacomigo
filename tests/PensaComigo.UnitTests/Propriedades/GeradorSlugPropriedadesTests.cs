@@ -25,7 +25,7 @@ public partial class GeradorSlugPropriedadesTests
     [Fact]
     public void Titulo_aceito_sempre_gera_slug()
     {
-        var validador = new CriarPostCommandValidator();
+        var validador = new CriarPostCommandValidator(TimeProvider.System);
         Texto.Sample(t =>
         {
             var erros = validador.Validate(new CriarPostCommand(

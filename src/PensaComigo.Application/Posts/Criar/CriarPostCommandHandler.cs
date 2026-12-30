@@ -2,8 +2,8 @@ using MediatR;
 using PensaComigo.Application.Common;
 using PensaComigo.Application.Messaging;
 using PensaComigo.Domain.Entities;
-using PensaComigo.Domain.Enums;
 using PensaComigo.Domain.Exceptions;
+using PensaComigo.Domain.Fluxos;
 using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Posts.Criar;
@@ -13,7 +13,7 @@ namespace PensaComigo.Application.Posts.Criar;
 /// (slug e tempo de leitura), grava. Quem commita é o UnitOfWorkBehavior.
 /// </summary>
 public class CriarPostCommandHandler(
-    IPostRepository posts, ITagRepository tags, IEtapaRepository etapas, FilaDeEventos eventos)
+    IPostRepository posts, ITagRepository tags, IEtapaRepository etapas, FilaDeEventos eventos, TimeProvider relogio)
     : IRequestHandler<CriarPostCommand, PostResponse>
 {
     public async Task<PostResponse> Handle(CriarPostCommand cmd, CancellationToken ct)
@@ -35,6 +35,8 @@ public class CriarPostCommandHandler(
         // Fronteira de confiança: HTML dos blocos Texto passa pela whitelist antes de persistir.
         SanitizadorHtml.SanitizarBlocos(cmd.Conteudo);
 
+        var transicao = FluxoDoPost.Transitar(null, FluxoDoPost.AoSalvarComo(cmd.Status));
+
         var post = new Post
         {
             Id = Guid.NewGuid(),
@@ -48,23 +50,18 @@ public class CriarPostCommandHandler(
             Tags = vinculadas,
             Moods = [.. cmd.Moods.Distinct()],
             EtapaId = cmd.EtapaId,
-            Status = cmd.Status,
+            Status = FluxoDoPost.StatusDe(transicao.Para!.Value),
             // Publicar direto na criação já carimba a data que o feed ordena;
             // agendado usa a data escolhida (o validator garante que é futura).
-            DataPublicacao = cmd.Status switch
-            {
-                StatusPost.Publicado => DateTime.UtcNow,
-                StatusPost.Agendado => cmd.DataPublicacao,
-                _ => null,
-            },
+            DataPublicacao = FluxoDoPost.DataAposSalvar(
+                transicao.Evento, atual: null, cmd.DataPublicacao, relogio.GetUtcNow().UtcDateTime),
         };
 
         await posts.AdicionarAsync(post, ct);
 
         // Só o que ENTRA no feed anuncia. Rascunho não existe para o público, e agendado
         // ainda não venceu.
-        if (post.Status == StatusPost.Publicado)
-            eventos.Adicionar(new PostPublicado(post.Id, post.Slug));
+        eventos.Anunciar(transicao.Anuncio, post);
 
         return new PostResponse(post.Id, post.Titulo, post.Slug, post.TempoLeitura);
     }

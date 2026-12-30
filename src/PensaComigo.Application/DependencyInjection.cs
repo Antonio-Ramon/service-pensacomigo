@@ -23,6 +23,7 @@ public static class DependencyInjection
         });
 
         services.AddValidatorsFromAssembly(assembly);
+        services.AddSingleton(TimeProvider.System);
 
         // Rate limit de comentários (Fatia 20): cache em memória do processo.
         // Singleton porque o balde precisa sobreviver entre requisições — Scoped

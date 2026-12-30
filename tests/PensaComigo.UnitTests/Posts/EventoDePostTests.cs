@@ -31,7 +31,7 @@ public class EventoDePostTests
         var fila = new FilaDeEventos();
         var repo = new PostRepositorioFake(post: post);
 
-        await new DeletarPostCommandHandler(repo, fila).Handle(new DeletarPostCommand(post.Id, Autor), default);
+        await new DeletarPostCommandHandler(repo, fila, new RelogioFake()).Handle(new DeletarPostCommand(post.Id, Autor), default);
 
         Assert.Same(post, repo.Removido);
         var evento = Assert.IsType<PostRemovido>(Assert.Single(fila.Drenar()));
@@ -45,7 +45,7 @@ public class EventoDePostTests
     {
         var fila = new FilaDeEventos();
         var repo = new PostRepositorioFake(post: Existente());
-        var handler = new DeletarPostCommandHandler(repo, fila);
+        var handler = new DeletarPostCommandHandler(repo, fila, new RelogioFake());
 
         await Assert.ThrowsAsync<NaoEncontradoException>(
             () => handler.Handle(new DeletarPostCommand(Existente().Id, Guid.NewGuid()), default));

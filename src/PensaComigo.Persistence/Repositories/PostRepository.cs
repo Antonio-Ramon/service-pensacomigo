@@ -3,11 +3,12 @@ using Gridify.EntityFramework;
 using Microsoft.EntityFrameworkCore;
 using PensaComigo.Domain.Common;
 using PensaComigo.Domain.Entities;
+using PensaComigo.Domain.Fluxos;
 using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Persistence.Repositories;
 
-public class PostRepository(PensaComigoDbContext db) : IPostRepository
+public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPostRepository
 {
     public Task<Post?> ObterPorIdAsync(Guid id, CancellationToken ct = default) =>
         db.Posts.FirstOrDefaultAsync(p => p.Id == id, ct);
@@ -41,11 +42,9 @@ public class PostRepository(PensaComigoDbContext db) : IPostRepository
 
         // Público vê publicado E agendado cuja hora já chegou — publicação resolvida na
         // consulta, sem job de fundo (issue #29).
-        var agora = DateTime.UtcNow;
         var fonte = incluirRascunhos
             ? db.Posts
-            : db.Posts.Where(p => p.Status == Domain.Enums.StatusPost.Publicado ||
-                                  (p.Status == Domain.Enums.StatusPost.Agendado && p.DataPublicacao <= agora));
+            : db.Posts.Where(FluxoDoPost.NoAr(relogio.GetUtcNow().UtcDateTime));
 
         var (total, query) = await fonte.AsNoTracking().GridifyQueryableAsync(consulta, Mapper, ct);
 

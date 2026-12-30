@@ -49,11 +49,6 @@ public partial class RegrasDeCodigoTests
     public void Codigo_novo_nao_le_o_relogio_do_ambiente() =>
         Conferir("test-R22: receba TimeProvider ou a data por parâmetro", Contar("src", @"DateTime(Offset)?\.(Utc)?Now"),
             "src/PensaComigo.Application/Comentarios/LimitadorDeComentarios.cs: 1",
-            "src/PensaComigo.Application/Posts/Abrir/AbrirPostCommandHandler.cs: 1",
-            "src/PensaComigo.Application/Posts/Criar/CriarPostCommandHandler.cs: 1",
-            "src/PensaComigo.Application/Posts/Editar/EditarPostCommandHandler.cs: 3",
-            "src/PensaComigo.Application/Posts/PostEscritaValidator.cs: 1",
-            "src/PensaComigo.Persistence/Repositories/PostRepository.cs: 1",
             "src/PensaComigo.Web/Auth/JwtTokenGenerator.cs: 1");
 
     [Fact]

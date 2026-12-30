@@ -1,4 +1,7 @@
 using MediatR;
+using PensaComigo.Application.Messaging;
+using PensaComigo.Domain.Entities;
+using PensaComigo.Domain.Fluxos;
 
 namespace PensaComigo.Application.Posts;
 
@@ -17,3 +20,12 @@ public record PostPublicado(Guid PostId, string Slug) : INotification;
 /// <summary>O <c>Slug</c> vai junto porque é por ele que o front acha o card na tela —
 /// e quem estiver LENDO o post deletado precisa saber que ele sumiu.</summary>
 public record PostRemovido(Guid PostId, string Slug) : INotification;
+
+internal static class AnuncioDePost
+{
+    public static void Anunciar(this FilaDeEventos eventos, AnuncioPost anuncio, Post post)
+    {
+        if (anuncio == AnuncioPost.PostPublicado) eventos.Adicionar(new PostPublicado(post.Id, post.Slug));
+        if (anuncio == AnuncioPost.PostRemovido) eventos.Adicionar(new PostRemovido(post.Id, post.Slug));
+    }
+}
