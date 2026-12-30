@@ -62,6 +62,4 @@ Acesso: `público` (sem token), `logado` (autor cadastrado) ou `admin` (claim `i
 
 `JornadasTests` é a prova ponta a ponta: a API em processo próprio, por HTTP e WebSocket. Não cobre `auth`, `autores`, `etapas`, `imagens`, `tags` nem `usuarios`; o login real com o Google não tem prova automática.
 
-Achado conhecido: `/links/preview` responde 500, e não 422, quando o site recusa a conexão.
-
 Fora do mapa: Swagger e arquivos de `wwwroot`, que são públicos e servidos por middleware, não por rota.
