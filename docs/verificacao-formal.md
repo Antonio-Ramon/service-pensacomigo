@@ -32,7 +32,7 @@ São achados conhecidos: nada foi corrigido. Escolher a correção é decisão d
 
 - **Que o Postgres é como o modelo.** Só os três casos acima foram conferidos no banco real. A espera pela trava, de que o candidato das curtidas depende, vem da [documentação](https://www.postgresql.org/docs/16/transaction-iso.html) (READ COMMITTED).
 - **Que os candidatos funcionam em produção.** Eles não existem no código. O das curtidas foi montado uma vez numa cópia descartável e o contador ficou certo nos dois casos em Postgres real. Com o `Status` como token, na mesma cópia, o segundo pedido do caso da data futura recebeu 409; uma versão da linha inteira, que é o que o modelo aprova, não foi testada no banco.
-- **Mais pedidos do que os explorados.** Curtidas: 2 pedidos no desenho atual, 3 no candidato, 2 visitantes. Post: 2 pedidos do autor mais o relógio. Mais pedidos **simultâneos** do que isso é extrapolação. Rodadas uma depois da outra estão cobertas no post: todo começo válido termina num começo válido.
+- **Mais pedidos do que os explorados.** Curtidas: 2 pedidos no desenho atual, 3 no candidato, 2 visitantes. Post: 2 pedidos do autor mais o relógio. Mais pedidos **simultâneos** do que isso é extrapolação. Rodadas uma depois da outra só estão cobertas no post com o candidato: nele, todo começo válido termina num começo válido. No desenho atual isso vale fora dos achados conhecidos: eles terminam com data futura num `Publicado` ou com o feed discordando do status, e o modelo não explora o que vem depois.
 - **A ordem de entrega dos avisos.** O modelo avisa junto do commit. Na API o aviso sai depois, e dois avisos podem chegar trocados. O token de concorrência não resolve isso.
 - **Curtir ou descurtir enquanto o post é deletado**, queda do processo ou da conexão no meio, e os outros campos do post (título, blocos, tags).
 
@@ -41,9 +41,11 @@ O limite de comentários ficou de fora: ler e gravar é um passo só, dentro de 
 ## Como se mantém junto do código
 
 - Mudou a ordem dos passos ou a regra num handler: o modelo executa o handler novo sozinho.
-- Mudou uma interface de repositório ou o `IUnitOfWork`: o modelo não compila até ser atualizado.
+- Mudou um método do `ILikeRepository` ou do `IUnitOfWork`: o modelo não compila até ser atualizado.
+- **Mudou o `IPostRepository`:** pode compilar. `Sessao` herda `PostRepositorioFake`, e o fake passa a responder no lugar do modelo. Com um parâmetro a mais em `AjustarCurtidasAsync`, compilou e os testes `Formal` reprovaram. Confira o método correspondente em `Sessao`.
 - **Mudou só o banco** (índice, transação aberta no `Program.cs`, isolamento): o modelo não percebe. `ContraexemplosTests` percebe se o resultado dos três casos mudar. Atualize a classe `Banco` do modelo.
-- Corrigiu uma corrida: a lista de achados reprova até encolher. Lista que cresce é corrida nova.
+- Corrigiu uma corrida no handler ou em outro código que o modelo executa: a lista de achados reprova até encolher. Lista que cresce é corrida nova.
+- **Corrigiu uma corrida só no banco** (token de concorrência no mapeamento, por exemplo): a lista continua igual e verde. Quem reprova é `ContraexemplosTests`, e só nos três casos que ele repete. Atualize a classe `Banco` à mão; aí a lista encolhe.
 
 ## Por que não uma ferramenta pronta
 
