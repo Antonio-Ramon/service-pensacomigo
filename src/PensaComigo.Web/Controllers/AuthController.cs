@@ -67,7 +67,7 @@ public class AuthController(
                 cookie is null || !cookie.StartsWith(state + "|"))
                 return RedirectComErro(destino, "expirado");
 
-            destino = cookie[(state.Length + 1)..];
+            destino = ResolverDestino(cookie[(state.Length + 1)..]);
 
             var idToken = await exchanger.TrocarCodePorIdTokenAsync(code, UrlCallback(), ct);
             var login = await mediator.Send(new LoginGoogleCommand(idToken), ct);

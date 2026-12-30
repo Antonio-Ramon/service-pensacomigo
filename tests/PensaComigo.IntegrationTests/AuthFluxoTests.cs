@@ -70,6 +70,22 @@ public class AuthFluxoTests(PensaComigoApiFactory factory) : IClassFixture<Pensa
     }
 
     [Fact]
+    public async Task Callback_nao_segue_destino_plantado_no_cookie()
+    {
+        FakeGoogle.Email = await EmailDoSeedAsync();
+        var client = ClienteSemRedirect();
+        var (state, _) = ExtrairStateECookie(await client.GetAsync("/api/v1/auth/google/iniciar"));
+
+        var req = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/auth/google/callback?code=fake-code&state={state}");
+        req.Headers.Add("Cookie", "pc_oauth=" + Uri.EscapeDataString($"{state}|https://atacante.example/roubo"));
+        var resp = await ClienteSemRedirect().SendAsync(req);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Contains(resp.Headers.GetValues("Set-Cookie"), c => c.StartsWith("pc_sessao=", StringComparison.Ordinal));
+        Assert.DoesNotContain("atacante.example", resp.Headers.Location!.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Logout_expira_o_cookie_de_sessao()
     {
         var resp = await ClienteSemRedirect().PostAsync("/api/v1/auth/logout", null);
