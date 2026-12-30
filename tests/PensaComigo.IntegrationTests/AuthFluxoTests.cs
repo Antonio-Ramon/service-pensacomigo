@@ -8,11 +8,6 @@ using PensaComigo.Persistence;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>
-/// Fluxo OAuth conduzido pelo backend (issue #17): iniciar → callback → sessão em cookie
-/// httpOnly → rota autenticada via cookie → logout. Google é trocado por fakes nos dois
-/// seams (code exchange e validação do id_token).
-/// </summary>
 public class AuthFluxoTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     [Fact]
@@ -56,10 +51,9 @@ public class AuthFluxoTests(PensaComigoApiFactory factory) : IClassFixture<Pensa
         respAutenticada.EnsureSuccessStatusCode();
     }
 
-    // O callback é navegação top-level: falha nunca pode virar JSON de erro na cara do leitor.
     [Theory]
-    [InlineData("code=x&state=forjado", "expirado")]        // state não confere com o cookie
-    [InlineData("error=access_denied", "cancelado")]        // usuário cancelou no consent
+    [InlineData("code=x&state=forjado", "expirado")]
+    [InlineData("error=access_denied", "cancelado")]
     public async Task Callback_que_falha_redireciona_pro_front_com_erro(string query, string motivo)
     {
         var client = ClienteSemRedirect();
@@ -82,7 +76,7 @@ public class AuthFluxoTests(PensaComigoApiFactory factory) : IClassFixture<Pensa
 
         Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"), c => c.StartsWith("pc_sessao="));
-        Assert.Contains("expires=", cookie, StringComparison.OrdinalIgnoreCase);   // no passado = apagado
+        Assert.Contains("expires=", cookie, StringComparison.OrdinalIgnoreCase);
     }
 
     private HttpClient ClienteSemRedirect() => factory

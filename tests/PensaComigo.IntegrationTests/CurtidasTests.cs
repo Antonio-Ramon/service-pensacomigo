@@ -13,10 +13,6 @@ using PensaComigo.Persistence;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>
-/// Cada teste usa um <b>User-Agent próprio</b>: o hash do visitante nasce de IP + User-Agent,
-/// e é ele que o índice único usa — com um UA só, um teste curtiria "de novo" pelo outro.
-/// </summary>
 public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     [Fact]
@@ -28,7 +24,6 @@ public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
         var primeira = await leitor.PostAsync($"/api/v1/posts/{post.Id}/curtidas", null);
         var segunda = await leitor.PostAsync($"/api/v1/posts/{post.Id}/curtidas", null);
 
-        // Idempotente: a segunda não é erro, é o mesmo 204.
         Assert.Equal(HttpStatusCode.NoContent, primeira.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, segunda.StatusCode);
 
@@ -68,7 +63,6 @@ public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
         var post = await CriarPostAsync();
         var leitor = ClienteVisitante();
 
-        // Curtiu um visitante, descurtiu OUTRO: o contador não pode cair para -1 nem para 0.
         await ClienteVisitante().PostAsync($"/api/v1/posts/{post.Id}/curtidas", null);
         var resp = await leitor.DeleteAsync($"/api/v1/posts/{post.Id}/curtidas");
 
@@ -76,11 +70,6 @@ public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
         Assert.Equal(1, await ContadorAsync(post.Id));
     }
 
-    /// <summary>
-    /// Issue #13: atrás de proxy o <c>RemoteIpAddress</c> é o do proxy para todo mundo. Sem
-    /// <c>UseForwardedHeaders</c> dois leitores com o mesmo User-Agent viram o MESMO visitante —
-    /// o segundo não conseguiria curtir, e o descurtir dele apagaria a curtida do primeiro.
-    /// </summary>
     [Fact]
     public async Task Visitantes_atras_do_mesmo_proxy_nao_colapsam_na_mesma_identidade()
     {
@@ -100,18 +89,12 @@ public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
         Assert.Equal(1, await ContarLikesAsync(post.Id));
     }
 
-    /// <summary>
-    /// O outro lado do #13: aceitar X-Forwarded-For de qualquer origem inverte o bug — o
-    /// visitante passa a escolher a própria identidade e curte o mesmo post quantas vezes quiser.
-    /// Vindo de um IP fora da allowlist, o header tem que ser ignorado.
-    /// </summary>
     [Fact]
     public async Task Forjar_x_forwarded_for_de_origem_nao_confiavel_nao_cria_visitante()
     {
         var post = await CriarPostAsync();
         var mesmoUserAgent = $"teste-{Guid.NewGuid():N}/1.0";
 
-        // Mesma origem (não confiável), dois X-Forwarded-For diferentes: uma curtida só.
         await CurtirForjandoAsync(post.Id, mesmoUserAgent, origem: "198.51.100.5", forjado: "203.0.113.20");
         await CurtirForjandoAsync(post.Id, mesmoUserAgent, origem: "198.51.100.5", forjado: "203.0.113.21");
 
@@ -127,10 +110,6 @@ public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
 
-    /// <summary>
-    /// Modelo: o conjunto de quem curte agora. Uma requisição por vez; a corrida do mesmo visitante
-    /// é limite conhecido, anotado no <c>CurtirPostCommandHandler</c>.
-    /// </summary>
     [Fact]
     public Task Contador_bate_com_o_conjunto_de_quem_curte() =>
         Gen.Select(Gen.Int[0, 2], Gen.Bool).Array[1, 12].SampleAsync(async passos =>
@@ -174,7 +153,6 @@ public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
         return client;
     }
 
-    /// <summary>Cliente que chega pelo proxy: mesmo User-Agent, IP real só no X-Forwarded-For.</summary>
     private HttpClient ClienteAtrasDeProxy(string userAgent, string ip)
     {
         var client = factory.CreateClient();
@@ -183,10 +161,6 @@ public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
         return client;
     }
 
-    /// <summary>
-    /// Curte montando o HttpContext direto no TestServer — é o único jeito de escolher o IP de
-    /// origem (o <c>HttpClient</c> do factory não define <c>RemoteIpAddress</c>).
-    /// </summary>
     private async Task CurtirForjandoAsync(Guid postId, string userAgent, string origem, string forjado)
     {
         await factory.Server.SendAsync(ctx =>

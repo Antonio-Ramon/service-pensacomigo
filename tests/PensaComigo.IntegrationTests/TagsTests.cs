@@ -29,7 +29,6 @@ public class TagsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComig
         autenticado.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", await TokenDoSeedAsync());
 
-        // Nome único: "Saúde Mental" sozinho já vem no seed, e slug equivalente é 422.
         var marca = Guid.NewGuid().ToString("N")[..8];
         var slug = $"saude-mental-{marca}";
 

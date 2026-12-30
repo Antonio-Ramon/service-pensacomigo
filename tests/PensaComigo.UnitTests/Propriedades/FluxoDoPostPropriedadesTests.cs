@@ -15,15 +15,10 @@ using PensaComigo.UnitTests.Fakes;
 
 namespace PensaComigo.UnitTests.Propriedades;
 
-/// <summary>
-/// Os handlers de verdade contra a regra de antes da tabela (<see cref="Antigo"/>), em sequências
-/// geradas de criar, editar, abrir e deletar com o relógio andando.
-/// </summary>
 public class FluxoDoPostPropriedadesTests
 {
     private static readonly Guid Autor = Guid.Parse("22222222-2222-2222-2222-222222222222");
 
-    // De poucos em poucos ticks: "vence exatamente agora" e "vence no tick seguinte" saem toda hora.
     private static readonly Gen<int> Avanco = Gen.Int[0, 3];
     private static readonly Gen<int?> Distancia = Gen.Int[-3, 4].Select(d => d == 4 ? (int?)null : d);
     private static readonly Gen<StatusPost> Status = Gen.Enum<StatusPost>();
@@ -31,7 +26,6 @@ public class FluxoDoPostPropriedadesTests
     private static readonly Gen<(StatusPost Pedido, int? Distancia, int Avanco)[]> Passos =
         Gen.Select(Status, Distancia, Avanco).Array[1, 12];
 
-    /// <summary>Cópia literal da regra dos handlers no commit anterior à tabela. Não simplifique.</summary>
     private static class Antigo
     {
         public static DateTime? DataAoCriar(StatusPost status, DateTime? escolhida, DateTime agora) => status switch
@@ -132,7 +126,6 @@ public class FluxoDoPostPropriedadesTests
     private static INotification[] AnuncioDeAgendadoVencido(StatusPost novo, Post post) =>
         novo == StatusPost.Publicado ? [] : [new PostRemovido(post.Id, post.Slug)];
 
-    /// <summary>O filtro do feed roda no banco; aqui ele é compilado e comparado com a regra antiga e com o estado.</summary>
     [Fact]
     public void Feed_e_leitura_concordam_sobre_o_que_esta_no_ar() =>
         Gen.Select(Status, Distancia).Sample((status, distancia) =>
@@ -145,7 +138,6 @@ public class FluxoDoPostPropriedadesTests
                 && FluxoDoPost.EstaNoAr(FluxoDoPost.EstadoDe(post, relogio.Agora)) == antes;
         }, iter: 1_000);
 
-    /// <summary>Só o relógio andando: a mudança de estado precisa estar na tabela, como <c>VencerData</c>.</summary>
     [Fact]
     public void O_relogio_so_faz_a_transicao_declarada() =>
         Gen.Select(Status, Distancia, Avanco).Sample((status, distancia, avanco) =>

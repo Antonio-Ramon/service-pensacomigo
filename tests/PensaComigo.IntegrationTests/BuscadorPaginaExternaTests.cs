@@ -4,10 +4,6 @@ using PensaComigo.Web.Links;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>
-/// Guarda de SSRF do preview (issue #21) no nível do loop de redirects — sem rede: o
-/// HttpMessageHandler é fake e o "host" inicial é um IP público literal (nenhum DNS real).
-/// </summary>
 public class BuscadorPaginaExternaTests
 {
     [Fact]

@@ -6,15 +6,11 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Tags.Criar;
 
-/// <summary>
-/// Recusa slug duplicado: 422 amigável em vez de estourar o índice único no banco.
-/// </summary>
 public class CriarTagCommandHandler(ITagRepository tags)
     : IRequestHandler<CriarTagCommand, TagResponse>
 {
     public async Task<TagResponse> Handle(CriarTagCommand cmd, CancellationToken ct)
     {
-        // Tag não resolve colisão com "-2": nome equivalente é a MESMA tag, então recusa.
         var slug = GeradorSlug.Gerar(cmd.Nome);
 
         if (await tags.ExistePorSlugAsync(slug, ct))

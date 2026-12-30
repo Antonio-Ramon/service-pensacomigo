@@ -9,11 +9,6 @@ using PensaComigo.UnitTests.Fakes;
 
 namespace PensaComigo.UnitTests.Formal;
 
-/// <summary>
-/// Os handlers e o <see cref="UnitOfWorkBehavior{TRequest,TResponse}"/> de verdade sobre um banco modelado,
-/// em todas as ordens. Regra: quando todos terminam, o contador é o número de curtidas.
-/// Limites do modelo em <c>docs/verificacao-formal.md</c>.
-/// </summary>
 public class CurtidasFormalTests
 {
     private static readonly Guid PostId = Guid.Parse("11111111-1111-1111-1111-111111111111");
@@ -24,7 +19,6 @@ public class CurtidasFormalTests
     [Fact]
     public void Sem_transacao_o_contador_erra_nestas_corridas()
     {
-        // Trocar A por B não muda nada, então o primeiro pedido é sempre de A.
         var achados =
             from inicio in Inicios
             from primeiro in Pedidos.Take(2)
@@ -87,14 +81,11 @@ public class CurtidasFormalTests
         public bool Transacao => transacao;
         public int Contador { get; set; } = inicio.Length;
 
-        /// <summary>Id da linha e visitante. O id importa: descurtir apaga a linha que leu, não a do visitante.</summary>
         public Dictionary<Guid, string> Curtidas { get; } = inicio.ToDictionary(_ => Guid.NewGuid(), v => v.ToString());
 
-        /// <summary>Quem segura a linha do post. Só com transação; em autocommit o UPDATE solta na hora.</summary>
         public Sessao? DonoDaLinha { get; set; }
     }
 
-    /// <summary>Uma requisição: o DbContext dela visto pelas três interfaces que os handlers usam.</summary>
     private sealed class Sessao(Banco banco) : PostRepositorioFake, IPostRepository, ILikeRepository, IUnitOfWork
     {
         private Like? _nova;
@@ -122,7 +113,6 @@ public class CurtidasFormalTests
 
         public void Remover(Like like) => _apagada = like;
 
-        /// <summary>UPDATE ... WHERE qtd + delta >= 0. READ COMMITTED: espera quem segura a linha e relê.</summary>
         public new async Task<int?> AjustarCurtidasAsync(Guid id, int delta, CancellationToken ct = default)
         {
             await banco.Agenda.Passo("ajusta o contador", () => banco.DonoDaLinha is null);

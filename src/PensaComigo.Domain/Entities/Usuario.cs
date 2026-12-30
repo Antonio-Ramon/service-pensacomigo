@@ -6,7 +6,6 @@ public class Usuario
     public string Nome { get; set; } = null!;
     public string Email { get; set; } = null!;
 
-    // Subject do token Google (preenchido no primeiro login). Nullable até lá.
     public string? GoogleId { get; set; }
 
     public string ImagemUrl { get; set; } = null!;

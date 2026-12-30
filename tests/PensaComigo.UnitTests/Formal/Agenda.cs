@@ -2,20 +2,12 @@ using System.Runtime.ExceptionServices;
 
 namespace PensaComigo.UnitTests.Formal;
 
-/// <summary>O banco do modelo recusou a gravação (índice único, linha que sumiu, versão velha).</summary>
 public sealed class ConflitoNoBancoException(string motivo) : Exception(motivo);
 
-/// <param name="Conferir">Roda quando todos terminam; devolve o que está errado, ou null.</param>
 public sealed record Cenario(IReadOnlyList<(string Nome, Func<Task> Corpo)> Atores, Func<string?> Conferir);
 
-/// <param name="Violacoes">Resultado errado e a primeira ordem de passos que leva a ele.</param>
 public sealed record Exploracao(int Intercalacoes, IReadOnlyDictionary<string, string> Violacoes);
 
-/// <summary>
-/// Verificador exaustivo: executa um cenário em TODAS as ordens possíveis entre os passos dos atores.
-/// Cada ator é código assíncrono comum que chama <see cref="Passo"/> antes de tocar o que é compartilhado;
-/// só um anda por vez, até o passo seguinte. Sem thread, sem sorteio, sem espera.
-/// </summary>
 public sealed class Agenda
 {
     private readonly List<Ator> _atores = [];
@@ -29,7 +21,6 @@ public sealed class Agenda
         public (string Nome, Func<bool> Pode, TaskCompletionSource Seguir)? Espera { get; set; }
     }
 
-    /// <param name="pode">Falso = o ator está bloqueado (linha travada por outro) e não pode ser escolhido.</param>
     public Task Passo(string nome, Func<bool>? pode = null)
     {
         var seguir = new TaskCompletionSource();
@@ -39,7 +30,6 @@ public sealed class Agenda
 
     public static Exploracao Explorar(Func<Agenda, Cenario> montar)
     {
-        // Com o contexto do xUnit a continuação iria para outra thread; sem ele, roda dentro do SetResult.
         var contexto = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(null);
         try
@@ -63,7 +53,6 @@ public sealed class Agenda
         }
     }
 
-    /// <summary>Próxima ordem ainda não vista, em profundidade.</summary>
     private static bool Avancar(List<(int Indice, int De)> escolhas)
     {
         while (escolhas.Count > 0 && escolhas[^1].Indice + 1 == escolhas[^1].De) escolhas.RemoveAt(escolhas.Count - 1);

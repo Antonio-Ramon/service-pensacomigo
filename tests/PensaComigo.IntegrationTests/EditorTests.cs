@@ -63,8 +63,6 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
         Assert.Equal(StatusPost.Publicado, publicado!.Status);
         Assert.NotNull(publicado.DataPublicacao);
 
-        // Volta a rascunho: a DataPublicacao continua congelada de propósito (não reposiciona
-        // o feed ao republicar), então só o Status distingue rascunho de publicado.
         var put = await client.PutAsJsonAsync($"/api/v1/posts/{criado.Id}", new
         {
             titulo = publicado.Titulo,
@@ -92,7 +90,6 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
 
         var anonimo = factory.CreateClient();
 
-        // Termo sem acento acha título com acento (e o /i segue valendo).
         var busca = await anonimo.GetFromJsonAsync<Pagina<PostResumoResponse>>(
             $"/api/v1/posts?filter=titulo=*oracao guiada {marca}/i");
         Assert.Equal(1, busca!.TotalItems);
@@ -126,7 +123,6 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
         Assert.Equal(StatusPost.Agendado, doAutor.Items.Single().Status);
     }
 
-    /// <summary>Nenhum job publica: o filtro do feed e a leitura decidem pela data, na hora.</summary>
     [Fact]
     public async Task Agendado_vencido_aparece_pro_publico_e_continua_agendado()
     {
@@ -200,7 +196,6 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
             ["status"] = StatusPost.Publicado,
         };
 
-        // Campos extras (dek, moods, etapaId, status, dataPublicacao) sobrescrevem o básico.
         if (corpoExtra is not null)
             foreach (var prop in corpoExtra.GetType().GetProperties())
                 basico[char.ToLowerInvariant(prop.Name[0]) + prop.Name[1..]] = prop.GetValue(corpoExtra);

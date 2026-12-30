@@ -9,7 +9,6 @@ namespace PensaComigo.UnitTests.Propriedades;
 
 public partial class GeradorSlugPropriedadesTests
 {
-    // Pedaços, não chars soltos: um char sorteado pode ser metade de emoji, que o JSON já recusa.
     private static readonly Gen<string> Texto =
         Gen.OneOf("a", "Z", "7", "ã", "É", "ç", "ß", "ª", "İ", "日", "ж", " ", "\t", "-", "--", "!", "_", "/", "🙏", "👨‍👩‍👧", "\u0301", "\u200b")
             .Array[0, 12].Select(string.Concat);

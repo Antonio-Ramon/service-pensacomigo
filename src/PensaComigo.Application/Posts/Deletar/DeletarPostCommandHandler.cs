@@ -6,10 +6,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Posts.Deletar;
 
-/// <summary>
-/// Delete físico. Comentários, likes e as linhas de post_tags caem junto por
-/// <c>OnDelete(Cascade)</c> no schema — o banco resolve, não o handler.
-/// </summary>
 public class DeletarPostCommandHandler(IPostRepository posts, FilaDeEventos eventos, TimeProvider relogio)
     : IRequestHandler<DeletarPostCommand, Unit>
 {

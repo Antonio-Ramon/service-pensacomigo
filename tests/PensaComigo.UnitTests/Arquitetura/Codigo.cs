@@ -2,10 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace PensaComigo.UnitTests.Arquitetura;
 
-/// <summary>
-/// Lê o fonte, não o assembly: `using` e nome qualificado somem na compilação, e referência de
-/// projeto transitiva deixaria a fronteira passar.
-/// </summary>
 internal static partial class Codigo
 {
     public static readonly string Raiz = AcharRaiz();
@@ -17,7 +13,6 @@ internal static partial class Codigo
             .Where(c => !c.Split('/').Any(parte => parte is "bin" or "obj" or "Migrations"))
             .ToList();
 
-        // Regra que não examinou nada passa sempre: isso é o pior defeito de um check.
         Assert.NotEmpty(fontes);
         return fontes.Select(c => (c, SemComentarios(File.ReadAllText(Path.Combine(Raiz, c)))));
     }
@@ -25,7 +20,6 @@ internal static partial class Codigo
     public static string SemComentarios(string texto) =>
         Comentario().Replace(texto, "");
 
-    /// <summary>Ocorrências por arquivo, no formato "caminho: n".</summary>
     public static List<string> Contar(string pasta, string padrao, Func<string, bool>? vale = null) =>
         [.. Fontes(pasta)
             .Where(f => vale?.Invoke(f.Arquivo) ?? true)
@@ -34,10 +28,6 @@ internal static partial class Codigo
             .Select(f => $"{f.Arquivo}: {f.N}")
             .Order(StringComparer.Ordinal)];
 
-    /// <summary>
-    /// Catraca: o encontrado tem de ser igual ao congelado. A mais é violação nova; a menos é
-    /// exceção morta, que deixaria o arquivo regredir sem ninguém ver.
-    /// </summary>
     public static void Conferir(string regra, List<string> encontrado, params string[] congelado)
     {
         var novas = encontrado.Except(congelado).ToList();

@@ -5,19 +5,10 @@ using PensaComigo.Domain.ValueObjects;
 
 namespace PensaComigo.Application.Posts;
 
-/// <summary>
-/// Fronteira de confiança do post, comum a criar e editar. O <c>Bloco</c> é flat
-/// (todos os campos coexistem), então é aqui que se cobra a coerência: cada tipo
-/// exige o seu campo preenchido.
-/// </summary>
-/// <remarks>Genérica na constraint <see cref="IPostEscrita"/>: as regras valem para
-/// qualquer command com esse formato. Cada command herda a sua versão fechada, e é
-/// a classe fechada que o <c>AddValidatorsFromAssembly</c> acha (genérica aberta ele ignora).</remarks>
 public abstract class PostEscritaValidator<T> : AbstractValidator<T> where T : IPostEscrita
 {
     protected PostEscritaValidator()
     {
-        // O Must deixa passar texto em branco: o NotEmpty já acusa, e a mensagem não se repete.
         RuleFor(c => c.Titulo)
             .NotEmpty().WithMessage("O título é obrigatório.")
             .MaximumLength(200).WithMessage("O título tem no máximo 200 caracteres.")
@@ -30,8 +21,6 @@ public abstract class PostEscritaValidator<T> : AbstractValidator<T> where T : I
         RuleFor(c => c.Conteudo)
             .NotEmpty().WithMessage("O post precisa de pelo menos um bloco de conteúdo.");
 
-        // Lista vazia é legítima (post sem tag); ausente não é — sem o MVC barrando o null,
-        // quem não checar aqui recebe NullReferenceException lá no handler.
         RuleFor(c => c.TagIds)
             .NotNull().WithMessage("Informe as tags do post (lista vazia se não houver).");
 

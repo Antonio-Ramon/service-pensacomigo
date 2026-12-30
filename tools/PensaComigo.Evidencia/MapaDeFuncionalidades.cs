@@ -20,7 +20,6 @@ public sealed partial class MapaDeFuncionalidades
             .Select(c => new Rota(Codigos(c[0]).Single(), c[1], Codigos(c[2]).Single(), c[3]))];
     }
 
-    /// <summary>Funcionalidades cujo código ou teste está entre os arquivos alterados.</summary>
     public IReadOnlyList<Funcionalidade> Afetadas(IReadOnlyCollection<string> arquivos) =>
         [.. Funcionalidades.Where(f => arquivos.Any(a => Pertence(f, a)))];
 

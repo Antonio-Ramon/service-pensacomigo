@@ -7,10 +7,6 @@ using PensaComigo.UnitTests.Fakes;
 
 namespace PensaComigo.UnitTests.Posts;
 
-/// <summary>
-/// Trava o anúncio do post que sai do ar. É invisível no código: apagar a linha do
-/// <c>eventos.Adicionar</c> compila, deleta o post e passa em todo teste de rota.
-/// </summary>
 public class EventoDePostTests
 {
     private static readonly Guid Autor = Guid.Parse("22222222-2222-2222-2222-222222222222");
@@ -39,7 +35,6 @@ public class EventoDePostTests
         Assert.Equal("meditar", evento.Slug);
     }
 
-    /// <summary>Não é seu → 404 antes de qualquer coisa. Anunciar aqui vazaria que o post existe.</summary>
     [Fact]
     public async Task Deletar_post_de_outro_autor_nao_anuncia_nada()
     {

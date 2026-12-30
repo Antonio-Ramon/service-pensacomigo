@@ -11,10 +11,6 @@ using PensaComigo.Persistence;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>
-/// O que só o Postgres real prova — o jsonb do conteúdo,
-/// as linhas de junção post_tags e o índice único do slug.
-/// </summary>
 public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     [Fact]
@@ -48,14 +44,12 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         var post = await resp.Content.ReadFromJsonAsync<PostResponse>();
 
         Assert.Equal("respirar-devagar", post!.Slug);
-        Assert.Equal(2, post.TempoLeitura); // 250 palavras / 200 ppm, arredondando pra cima
+        Assert.Equal(2, post.TempoLeitura);
 
-        // Mesmo título de novo: o slug congelado do primeiro força o sufixo no segundo.
         var segundo = await client.PostAsJsonAsync("/api/v1/posts", corpo);
         segundo.EnsureSuccessStatusCode();
         Assert.Equal("respirar-devagar-2", (await segundo.Content.ReadFromJsonAsync<PostResponse>())!.Slug);
 
-        // Ida ao banco: o jsonb volta como List<Bloco> e a tag ficou vinculada (sem duplicar a tag).
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>();
         var salvo = await db.Posts.Include(p => p.Tags).AsNoTracking().FirstAsync(p => p.Id == post.Id);
@@ -105,8 +99,8 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         resp.EnsureSuccessStatusCode();
         var editado = await resp.Content.ReadFromJsonAsync<PostResponse>();
 
-        Assert.Equal(criado.Slug, editado!.Slug);   // slug congelado, mesmo com título novo
-        Assert.Equal(3, editado.TempoLeitura);      // 600 palavras / 200 ppm
+        Assert.Equal(criado.Slug, editado!.Slug);
+        Assert.Equal(3, editado.TempoLeitura);
 
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>();
@@ -114,7 +108,7 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
 
         Assert.Equal("posts/nova.webp", salvo.ImagemCapa);
         Assert.Single(salvo.Conteudo);
-        Assert.Equal(tagB, Assert.Single(salvo.Tags).Id);   // junção trocada, não somada
+        Assert.Equal(tagB, Assert.Single(salvo.Tags).Id);
     }
 
     [Fact]
@@ -150,7 +144,7 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         var db = scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>();
 
         Assert.False(await db.Posts.AnyAsync(p => p.Id == post.Id));
-        Assert.True(await db.Tags.AnyAsync(t => t.Id == tag));   // cascata leva a junção, não a tag
+        Assert.True(await db.Tags.AnyAsync(t => t.Id == tag));
     }
 
     [Fact]
@@ -170,7 +164,7 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         Assert.Equal("Antonio Ramon", post.Autor.Nome);
         Assert.Equal(tag, Assert.Single(post.Tags).Id);
         Assert.Single(post.Conteudo);
-        Assert.Equal(1, post.QtdVisualizacoes);   // primeira abertura
+        Assert.Equal(1, post.QtdVisualizacoes);
 
         await anonimo.GetAsync($"/api/v1/posts/{criado.Slug}");
 
@@ -214,7 +208,7 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
     public async Task Lista_posts_ordena_por_data_desc_por_padrao()
     {
         var autor = await ClienteAutenticadoAsync();
-        var marca = $"{Guid.NewGuid():N}";   // isola estes dois posts do resto do banco
+        var marca = $"{Guid.NewGuid():N}";
         await CriarPostAsync(autor, $"Antigo {marca}");
         var novo = await CriarPostAsync(autor, $"Recente {marca}");
 
@@ -224,7 +218,7 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         var pagina = await resp.Content.ReadFromJsonAsync<Pagina<PostResumoResponse>>();
 
         Assert.Equal(2, pagina!.TotalItems);
-        Assert.Equal(novo.Id, pagina.Items[0].Id);   // sem OrderBy na querystring → data desc
+        Assert.Equal(novo.Id, pagina.Items[0].Id);
     }
 
     private async Task<Domain.Entities.Tag> ListarTagAsync(string nome)
@@ -294,7 +288,6 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         var publicadoEm = (await db.Posts.AsNoTracking().FirstAsync(p => p.Id == rascunho.Id)).DataPublicacao;
         Assert.NotNull(publicadoEm);
 
-        // Republicar (novo PUT com status=1) não reposiciona o post no feed.
         (await autor.PutAsJsonAsync($"/api/v1/posts/{rascunho.Id}", corpo)).EnsureSuccessStatusCode();
         var depois = (await db.Posts.AsNoTracking().FirstAsync(p => p.Id == rascunho.Id)).DataPublicacao;
         Assert.Equal(publicadoEm, depois);

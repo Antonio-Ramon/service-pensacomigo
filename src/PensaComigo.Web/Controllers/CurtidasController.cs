@@ -7,10 +7,6 @@ using PensaComigo.Web.Visitantes;
 
 namespace PensaComigo.Web.Controllers;
 
-/// <summary>
-/// Curtida é do post: rota aninhada, sem <c>[Authorize]</c> (leitor anônimo curte).
-/// Sem rate limit também — a constraint única já limita a uma curtida por visitante por post.
-/// </summary>
 [ApiController]
 [Route("api/v1/posts/{postId:guid}/curtidas")]
 public class CurtidasController(ISender mediator, HashVisitante hash) : ControllerBase

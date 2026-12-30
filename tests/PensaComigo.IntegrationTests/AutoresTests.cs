@@ -14,7 +14,7 @@ public class AutoresTests(PensaComigoApiFactory factory) : IClassFixture<PensaCo
         resp.EnsureSuccessStatusCode();
         var pagina = await resp.Content.ReadFromJsonAsync<Pagina<AutorResponse>>();
 
-        Assert.True(pagina!.TotalItems >= 2);   // seed: Antonio e Jessica
+        Assert.True(pagina!.TotalItems >= 2);
         var antonio = Assert.Single(pagina.Items, a => a.Nome == "Antonio Ramon");
         Assert.False(string.IsNullOrWhiteSpace(antonio.Bio));
     }

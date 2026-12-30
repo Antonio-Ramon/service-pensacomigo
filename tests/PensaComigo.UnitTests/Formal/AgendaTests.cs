@@ -1,6 +1,5 @@
 namespace PensaComigo.UnitTests.Formal;
 
-/// <summary>O verificador contra casos de resposta conhecida: se ele não acha estes, não prova nada.</summary>
 public class AgendaTests
 {
     [Fact]
@@ -19,7 +18,7 @@ public class AgendaTests
             return new([("A", Somar), ("B", Somar)], () => saldo == 2 ? null : $"saldo {saldo}");
         });
 
-        Assert.Equal(6, resultado.Intercalacoes); // 4! / (2! * 2!)
+        Assert.Equal(6, resultado.Intercalacoes);
         Assert.Equal("A: lê > B: lê > A: grava > B: grava", resultado.Violacoes["saldo 1"]);
     }
 

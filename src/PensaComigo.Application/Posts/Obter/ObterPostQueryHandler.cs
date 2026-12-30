@@ -13,7 +13,6 @@ public class ObterPostQueryHandler(IPostRepository posts, TimeProvider relogio)
     {
         var post = await posts.ObterDetalhePorIdAsync(q.Id, ct);
 
-        // Não é dono → 404, não 403: "existe, mas não é seu" vaza o acervo alheio.
         if (post is null || post.AutorId != q.AutorId)
             throw new NaoEncontradoException("Post", q.Id.ToString());
 

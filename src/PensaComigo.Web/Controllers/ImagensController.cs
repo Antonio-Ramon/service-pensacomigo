@@ -12,10 +12,6 @@ namespace PensaComigo.Web.Controllers;
 [Route("api/v1/[controller]")]
 public class ImagensController(ISender mediator) : ControllerBase
 {
-    /// <summary>
-    /// Autor sobe a imagem por aqui (multipart) e recebe o <c>path</c> pra guardar no post
-    /// mais a URL pública pra exibir. O dono da pasta sai da claim, não do corpo.
-    /// </summary>
     [Authorize]
     [HttpPost]
     [Consumes("multipart/form-data")]
@@ -24,7 +20,6 @@ public class ImagensController(ISender mediator) : ControllerBase
     {
         var usuarioId = Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
-        // O IFormFile (tipo do ASP.NET) para aqui: a Application recebe só nome, tamanho e Stream.
         await using var conteudo = arquivo.OpenReadStream();
         var command = new EnviarImagemCommand(usuarioId, arquivo.FileName, arquivo.Length, conteudo);
 

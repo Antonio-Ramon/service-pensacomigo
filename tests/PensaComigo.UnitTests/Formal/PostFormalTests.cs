@@ -12,13 +12,6 @@ using PensaComigo.UnitTests.Fakes;
 
 namespace PensaComigo.UnitTests.Formal;
 
-/// <summary>
-/// Dois pedidos do autor ao mesmo tempo (duas abas) mais o relógio vencendo a data, sobre os handlers de
-/// verdade, que executam <c>FluxoDoPost</c>. Regras: o post termina num dos <see cref="Inicios"/> ou
-/// deletado, e o feed avisado concorda com o status. No desenho com versão, todo início leva a
-/// outro início, então o resultado vale para qualquer quantidade de rodadas.
-/// Limites do modelo em <c>docs/verificacao-formal.md</c>.
-/// </summary>
 public class PostFormalTests
 {
     private static readonly Guid Autor = Guid.Parse("22222222-2222-2222-2222-222222222222");
@@ -28,7 +21,6 @@ public class PostFormalTests
 
     private static readonly string[] Pedidos = ["rascunho", "agendar", "publicar", "deletar"];
 
-    /// <summary>Todas as combinações de status e data (relativa a agora) que um post pode ter.</summary>
     private static readonly (StatusPost Status, DateTime? Data)[] Inicios =
     [
         (StatusPost.Rascunho, null),
@@ -62,7 +54,6 @@ public class PostFormalTests
 
     private static List<string> Achados(bool comVersao) =>
     [
-        // Com e sem o relógio: se a data sempre vencesse, uma data futura errada nunca chegaria ao fim.
         .. (from inicio in Inicios
             from i in Enumerable.Range(0, Pedidos.Length)
             from segundo in Pedidos.Skip(i)
@@ -95,7 +86,6 @@ public class PostFormalTests
         else
             await Comando(Editar(pedido), new EditarPostCommandHandler(sessao, new SemTagsFake(), null!, fila, banco.Relogio), sessao);
 
-        // Só chega aqui com o commit feito, como no DespachoDeEventosBehavior.
         foreach (var evento in fila.Drenar()) banco.NoFeed = evento is PostPublicado;
     }
 
@@ -118,10 +108,8 @@ public class PostFormalTests
         public bool ComVersao => comVersao;
         public RelogioFake Relogio { get; } = new();
 
-        /// <summary>null = a linha não existe mais.</summary>
         public (StatusPost Status, DateTime? Data, int Versao)? Linha { get; set; } = (inicio.Status, inicio.Data, 0);
 
-        /// <summary>O que o último anúncio disse a quem está com o feed aberto.</summary>
         public bool NoFeed { get; set; } = NoAr(inicio.Status, inicio.Data, Agora);
 
         public bool EntrouPeloRelogioSemAviso { get; private set; }
@@ -146,7 +134,6 @@ public class PostFormalTests
         }
     }
 
-    /// <summary>Uma requisição: o DbContext dela, com a fotografia do que leu.</summary>
     private sealed class Sessao(Banco banco) : PostRepositorioFake, IPostRepository, IUnitOfWork
     {
         private Post? _post;
@@ -172,7 +159,6 @@ public class PostFormalTests
                 Autor = new Usuario { Id = Autor, Nome = "Autor" },
             };
 
-            // O handler lê a hora depois de ler o post: entre os dois cabe outro pedido.
             await banco.Agenda.Passo("olha a hora");
             return _post;
         }
@@ -183,7 +169,6 @@ public class PostFormalTests
             if (banco.Linha is not { } atual) throw new ConflitoNoBancoException("o post já sumiu");
             if (banco.ComVersao && atual.Versao != _lido.Versao) throw new ConflitoNoBancoException("o post mudou depois de lido");
 
-            // UPDATE só das colunas que mudaram em relação à leitura, como o change tracker do EF.
             banco.Linha = _apagar ? null : (
                 _post!.Status != _lido.Status ? _post.Status : atual.Status,
                 _post.DataPublicacao != _lido.Data ? _post.DataPublicacao : atual.Data,

@@ -9,10 +9,8 @@ public class Post
     public string Titulo { get; set; } = null!;
     public string Slug { get; set; } = null!;
 
-    /// <summary>Subtítulo curto (dek): frase abaixo do título, sem entregar a conclusão.</summary>
     public string? Dek { get; set; }
 
-    /// <summary>Estados de chegada que a meditação atende — persistido como integer[].</summary>
     public List<Mood> Moods { get; set; } = [];
 
     public Guid? EtapaId { get; set; }
@@ -21,9 +19,9 @@ public class Post
     public List<Bloco> Conteudo { get; set; } = [];
 
     public string ImagemCapa { get; set; } = null!;
-    public int TempoLeitura { get; set; }         // minutos, calculado no Handler
-    public int QtdCurtidas { get; set; }          // contador desnormalizado
-    public int QtdVisualizacoes { get; set; }     // contador desnormalizado
+    public int TempoLeitura { get; set; }
+    public int QtdCurtidas { get; set; }
+    public int QtdVisualizacoes { get; set; }
 
     public Guid AutorId { get; set; }
     public Usuario Autor { get; set; } = null!;

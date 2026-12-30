@@ -19,7 +19,6 @@ public class EtapaConfiguration : IEntityTypeConfiguration<Etapa>
 
         builder.HasIndex(e => e.Numero).IsUnique();
 
-        // Trilha "da pergunta ao descanso" — seed do catálogo (ids fixos p/ migration determinística).
         builder.HasData(
             new Etapa { Id = Guid.Parse("a1000000-0000-0000-0000-000000000001"), Numero = 1, Titulo = "A Pergunta", Descricao = "Nomear o que aperta: a dúvida, a dor, o que não cala." },
             new Etapa { Id = Guid.Parse("a1000000-0000-0000-0000-000000000002"), Numero = 2, Titulo = "A Busca", Descricao = "Levar a pergunta ao texto: ler devagar, sem atalho." },

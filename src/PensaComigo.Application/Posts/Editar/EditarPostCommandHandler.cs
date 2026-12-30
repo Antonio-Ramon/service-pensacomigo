@@ -9,7 +9,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Posts.Editar;
 
-/// <summary>Slug não entra: congelou na criação.</summary>
 public class EditarPostCommandHandler(
     IPostRepository posts, ITagRepository tags, IEtapaRepository etapas, FilaDeEventos eventos, TimeProvider relogio)
     : IRequestHandler<EditarPostCommand, PostResponse>
@@ -18,7 +17,6 @@ public class EditarPostCommandHandler(
     {
         var post = await posts.ObterParaEdicaoAsync(cmd.Id, ct);
 
-        // Não é dono → 404, não 403: responder "existe, mas não é seu" já vaza o acervo alheio.
         if (post is null || post.AutorId != cmd.AutorId)
             throw new NaoEncontradoException("Post", cmd.Id.ToString());
 
@@ -39,7 +37,6 @@ public class EditarPostCommandHandler(
                 ? "Post agendado exige DataPublicacao."
                 : "DataPublicacao do agendamento precisa ser futura.")]);
 
-        // Fronteira de confiança: HTML dos blocos Texto passa pela whitelist antes de persistir.
         SanitizadorHtml.SanitizarBlocos(cmd.Conteudo);
 
         post.Titulo = cmd.Titulo.Trim();
@@ -59,7 +56,6 @@ public class EditarPostCommandHandler(
 
         post.Tags = vinculadas;
 
-        // Despublicar some do feed tanto quanto deletar — para quem está olhando, é o mesmo fato.
         eventos.Anunciar(transicao.Anuncio, post);
 
         return new PostResponse(post.Id, post.Titulo, post.Slug, post.TempoLeitura);

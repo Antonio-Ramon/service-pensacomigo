@@ -12,10 +12,6 @@ using PensaComigo.Persistence;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>
-/// Ticket 04: o autor sobe a imagem PELO backend (multipart). O seam IStorage é trocado por um
-/// fake — o teste prova a nossa parte (auth, path montado no servidor, validação), não o Supabase.
-/// </summary>
 public class ImagensTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     private const string Rota = "/api/v1/imagens";
@@ -39,11 +35,9 @@ public class ImagensTests(PensaComigoApiFactory factory) : IClassFixture<PensaCo
 
         resp.EnsureSuccessStatusCode();
         var corpo = await resp.Content.ReadFromJsonAsync<ImagemResponse>();
-        // Path montado pelo servidor: pasta do autor da claim + nome novo + extensão normalizada.
         Assert.StartsWith($"posts/{autorId}/", corpo!.Path);
         Assert.EndsWith(".png", corpo.Path);
         Assert.Equal($"{StorageFake.Prefixo}{corpo.Path}", corpo.Url);
-        // Content-type sai da whitelist, não do que o cliente declarou no multipart.
         Assert.Equal("image/png", StorageFake.UltimoContentType);
     }
 
@@ -81,7 +75,6 @@ public class ImagensTests(PensaComigoApiFactory factory) : IClassFixture<PensaCo
         var jwt = scope.ServiceProvider.GetRequiredService<IJwtTokenGenerator>();
         var autor = await db.Usuarios.FirstAsync(u => u.Nome == "Antonio Ramon");
 
-        // ConfigureTestServices roda DEPOIS do Program.cs → esta registração vence a do typed client.
         var client = factory
             .WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddScoped<IStorage, StorageFake>()))
             .CreateClient();

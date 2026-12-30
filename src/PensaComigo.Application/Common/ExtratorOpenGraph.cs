@@ -3,7 +3,6 @@ using PensaComigo.Application.Links;
 
 namespace PensaComigo.Application.Common;
 
-/// <summary>AngleSharp já vem de carona com o HtmlSanitizer.</summary>
 public static class ExtratorOpenGraph
 {
     public static LinkPreviewResponse Extrair(string url, string html)

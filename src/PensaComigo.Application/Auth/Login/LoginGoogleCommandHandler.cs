@@ -4,7 +4,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Auth.Login;
 
-/// <summary>Só entra quem já está no seed: fora dele, recusa.</summary>
 public class LoginGoogleCommandHandler(
     IGoogleTokenValidator google,
     IUsuarioRepository usuarios,

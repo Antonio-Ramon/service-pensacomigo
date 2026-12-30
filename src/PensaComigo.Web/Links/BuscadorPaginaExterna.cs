@@ -6,16 +6,11 @@ using PensaComigo.Domain.Exceptions;
 
 namespace PensaComigo.Web.Links;
 
-/// <summary>
-/// Impl real do fetch do preview (issue #21). Redirects são seguidos NA MÃO (máx. 3) para
-/// revalidar a guarda de SSRF a cada salto. Timeout de 5s e User-Agent próprio vêm do
-/// HttpClient nomeado; nenhum header interno de auth é repassado.
-/// </summary>
 public class BuscadorPaginaExterna(IHttpClientFactory clientes) : IBuscadorPaginaExterna
 {
     public const string ClienteHttp = "preview-links";
     private const int MaxRedirects = 3;
-    private const int MaxBytes = 1024 * 1024;   // 1 MB: o OG mora no <head>, sobra de folga
+    private const int MaxBytes = 1024 * 1024;
 
     public async Task<string> BaixarHtmlAsync(string url, CancellationToken ct = default)
     {
@@ -55,7 +50,7 @@ public class BuscadorPaginaExterna(IHttpClientFactory clientes) : IBuscadorPagin
                 var destino = resp.Headers.Location
                     ?? throw new RegraDeNegocioException("O link redirecionou sem destino.");
                 atual = destino.IsAbsoluteUri ? destino.ToString() : new Uri(uri, destino).ToString();
-                continue;   // o próximo salto passa pela guarda de novo
+                continue;
             }
 
             if (!resp.IsSuccessStatusCode)
@@ -70,9 +65,8 @@ public class BuscadorPaginaExterna(IHttpClientFactory clientes) : IBuscadorPagin
         throw new RegraDeNegocioException("O link redireciona demais.");
     }
 
-    // ponytail: valida DNS e depois deixa o HttpClient resolver de novo — janela teórica de
-    // DNS rebinding entre os dois resolves. Fechar exigiria conectar no IP validado com
-    // SocketsHttpHandler.ConnectCallback; fazer se o serviço um dia rodar perto de rede interna sensível.
+    // Risco aceito: DNS rebinding entre validar o IP aqui e o HttpClient resolver de novo.
+    // Fechar exige conectar no IP validado (SocketsHttpHandler.ConnectCallback).
     private static async Task<Uri> ValidarAsync(string url, CancellationToken ct)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
@@ -103,7 +97,6 @@ public class BuscadorPaginaExterna(IHttpClientFactory clientes) : IBuscadorPagin
         int lidos;
         while ((lidos = await stream.ReadAsync(buffer, ct)) > 0)
         {
-            // Corta no teto em vez de falhar: o que interessa (head/OG) já veio.
             if (ms.Length + lidos > MaxBytes) { ms.Write(buffer, 0, MaxBytes - (int)ms.Length); break; }
             ms.Write(buffer, 0, lidos);
         }

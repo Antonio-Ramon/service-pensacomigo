@@ -28,8 +28,6 @@ public class ComentarioConfiguration : IEntityTypeConfiguration<Comentario>
                .HasForeignKey(c => c.PostId)
                .OnDelete(DeleteBehavior.Cascade);
 
-        // Comentário do autor logado. SetNull: apagar o usuário não apaga a conversa —
-        // o comentário fica, só perde a foto e a marca de "autor".
         builder.HasOne(c => c.Usuario)
                .WithMany()
                .HasForeignKey(c => c.UsuarioId)

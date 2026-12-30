@@ -8,11 +8,6 @@ using PensaComigo.UnitTests.Fakes;
 
 namespace PensaComigo.UnitTests.Curtidas;
 
-/// <summary>
-/// Trava a regra do evento de curtida: só entra na fila quando o contador REALMENTE mudou.
-/// O sinal disso é o <c>null</c> devolvido pelo <c>AjustarCurtidasAsync</c> (nenhuma linha
-/// casou) — anunciar assim mesmo empurraria um número velho para todo mundo no grupo.
-/// </summary>
 public class EventoDeCurtidaTests
 {
     private static readonly Guid PostId = Guid.Parse("11111111-1111-1111-1111-111111111111");
@@ -67,8 +62,6 @@ public class EventoDeCurtidaTests
         Assert.Equal(6, Assert.IsType<CurtidasAtualizadas>(Assert.Single(fila.Drenar())).Qtd);
     }
 
-    /// <summary>A guarda `qtd_curtidas + delta >= 0` do UPDATE não casou nenhuma linha:
-    /// o contador não mudou, então não há nada para anunciar.</summary>
     [Fact]
     public async Task Update_que_nao_casa_linha_nenhuma_nao_anuncia()
     {

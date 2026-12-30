@@ -2,7 +2,6 @@ using Npgsql;
 
 namespace PensaComigo.E2ETests;
 
-/// <summary>Trava: a suíte só fala com esta máquina. Lista exata, porque `localhost.exemplo.com` também começa com localhost.</summary>
 public sealed class SoLocal() : DelegatingHandler(new HttpClientHandler { AllowAutoRedirect = false })
 {
     private static readonly string[] Locais = ["localhost", "127.0.0.1", "[::1]"];

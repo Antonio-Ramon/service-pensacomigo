@@ -2,12 +2,10 @@ using System.Text.RegularExpressions;
 
 namespace PensaComigo.Evidencia;
 
-/// <summary>Confere a parte do PR que só quem escreve sabe dizer. O resto vem do relatório do CI.</summary>
 public static partial class DescricaoDoPr
 {
     public static IReadOnlyList<string> Validar(string? corpo)
     {
-        // Comentário sem fechamento esconde o resto da página no GitHub, então vai até o fim.
         var visivel = Comentario().Replace((corpo ?? "").ReplaceLineEndings("\n"), "");
         var secoes = Secoes(visivel);
         var erros = new List<string>();

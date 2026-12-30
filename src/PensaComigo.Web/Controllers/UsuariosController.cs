@@ -15,7 +15,6 @@ public class UsuariosController(ISender mediator) : ControllerBase
     [HttpGet("me")]
     public async Task<ActionResult<PerfilResponse>> EuMesmo(CancellationToken ct)
     {
-        // A claim `sub` guarda o id (posto lá no JwtTokenGenerator). MapInboundClaims=false → nome intacto.
         var id = Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
         return Ok(await mediator.Send(new ObterPerfilQuery(id), ct));
     }

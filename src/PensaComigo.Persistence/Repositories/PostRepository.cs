@@ -20,10 +20,7 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
     public Task<bool> ExistePorIdAsync(Guid id, CancellationToken ct = default) =>
         db.Posts.AnyAsync(p => p.Id == id, ct);
 
-    /// <summary>Whitelist do feed. `tag` filtra pela coleção (vira EXISTS na junção);
-    /// nada fora daqui é filtrável, por mais que o cliente peça.</summary>
     private static readonly IGridifyMapper<Post> Mapper = new GridifyMapper<Post>()
-        // unaccent() na coluna + termo sem acento no C#: "oracao" acha "oração" (issue #30).
         .AddMap("id", p => p.Id)
         .AddMap("titulo", p => EF.Functions.Unaccent(p.Titulo), v => Textos.RemoverAcentos(v))
         .AddMap("slug", p => p.Slug)
@@ -37,12 +34,8 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
 
     public async Task<Pagina<Post>> ListarAsync(IGridifyQuery consulta, Guid? leitorId = null, CancellationToken ct = default)
     {
-        // Feed ordena pela data de PUBLICAÇÃO: rascunho antigo publicado hoje sobe pro topo.
-        // ponytail: DESC no Postgres põe NULL (rascunho) primeiro na listagem do autor — aceitável.
         consulta.Limitar("dataPublicacao desc");
 
-        // Público vê publicado E agendado cuja hora já chegou — publicação resolvida na
-        // consulta, sem job de fundo (issue #29).
         var agora = relogio.GetUtcNow().UtcDateTime;
         var fonte = db.Posts.Where(leitorId is Guid leitor
             ? FluxoDoPost.NoArOuDoAutor(agora, leitor)
@@ -50,9 +43,6 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
 
         var (total, query) = await fonte.AsNoTracking().GridifyQueryableAsync(consulta, Mapper, ct);
 
-        // Projeção explícita (sem o Conteudo jsonb — issue #19): 20 posts por página com o corpo
-        // junto seria payload absurdo. EF não projeta direto em entidade, daí o shape anônimo
-        // no SQL e a remontagem do Post em memória.
         var linhas = await query.Select(p => new
         {
             p.Id,
@@ -109,17 +99,10 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
                 .Include(p => p.Etapa)
                 .FirstOrDefaultAsync(p => p.Id == id, ct);
 
-    // UPDATE ... SET qtd_visualizacoes = qtd_visualizacoes + 1 direto no banco.
-    // Ler-somar-gravar pelo change tracker perderia contagem com dois leitores simultâneos.
     public Task IncrementarVisualizacoesAsync(Guid id, CancellationToken ct = default) =>
         db.Posts.Where(p => p.Id == id)
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.QtdVisualizacoes, p => p.QtdVisualizacoes + 1), ct);
 
-    // Mesma ideia do contador de visualizações, agora nos dois sentidos. O `>= 0` no Where é
-    // guarda no BANCO: descurtir a mais não casa nenhuma linha em vez de deixar o contador negativo.
-    // SQL cru por um motivo só: `ExecuteUpdateAsync` devolve LINHAS AFETADAS, não valor, e o
-    // realtime precisa do número somado. `RETURNING` traz os dois na MESMA ida ao banco (lista
-    // vazia = nenhuma linha casou). Interpolação em FormattableString vira parâmetro, não concat.
     public async Task<int?> AjustarCurtidasAsync(Guid id, int delta, CancellationToken ct = default)
     {
         if (db.Database.CurrentTransaction is null)
@@ -135,15 +118,12 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
         return atualizado.Count > 0 ? atualizado[0] : null;
     }
 
-    // StartsWith vira `LIKE 'prefixo%'` no Postgres — pega "meditar" e "meditar-2" de uma vez.
     public async Task<IReadOnlyList<string>> ListarSlugsComPrefixoAsync(string prefixo, CancellationToken ct = default) =>
         await db.Posts.AsNoTracking()
                       .Where(p => p.Slug.StartsWith(prefixo))
                       .Select(p => p.Slug)
                       .ToListAsync(ct);
 
-    // Include(Tags) sem AsNoTracking: o handler de edição precisa da coleção original
-    // carregada, senão o EF não sabe quais linhas de post_tags remover.
     public Task<Post?> ObterParaEdicaoAsync(Guid id, CancellationToken ct = default) =>
         db.Posts.Include(p => p.Tags)
                 .FirstOrDefaultAsync(p => p.Id == id, ct);

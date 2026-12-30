@@ -10,7 +10,6 @@ public class LimiteDeComentariosPropriedadesTests
 {
     private static readonly TimeSpan Janela = TimeSpan.FromMinutes(1);
 
-    /// <summary>Modelo: aceita se, e só se, há menos de 5 aceitos no último minuto.</summary>
     [Fact]
     public void Aceita_so_quando_ha_menos_de_5_no_ultimo_minuto() =>
         Gen.Int[0, 30_000].Array[1, 40].Sample(intervalos =>
@@ -43,7 +42,6 @@ public class LimiteDeComentariosPropriedadesTests
             using var largada = new Barrier(chamadas);
             var aceitas = 0;
 
-            // Thread própria, não Task: com o pool cheio a barreira esperaria para sempre.
             var threads = Enumerable.Range(0, chamadas).Select(_ => new Thread(() =>
             {
                 largada.SignalAndWait();
