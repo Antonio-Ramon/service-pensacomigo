@@ -6,7 +6,7 @@ internal static partial class Codigo
 {
     public static readonly string Raiz = AcharRaiz();
 
-    public static IEnumerable<(string Arquivo, string Texto)> Fontes(string pasta)
+    public static List<string> Arquivos(string pasta)
     {
         var fontes = Directory.EnumerateFiles(Path.Combine(Raiz, pasta), "*.cs", SearchOption.AllDirectories)
             .Select(c => Path.GetRelativePath(Raiz, c).Replace('\\', '/'))
@@ -14,8 +14,11 @@ internal static partial class Codigo
             .ToList();
 
         Assert.NotEmpty(fontes);
-        return fontes.Select(c => (c, SemComentarios(File.ReadAllText(Path.Combine(Raiz, c)))));
+        return fontes;
     }
+
+    public static IEnumerable<(string Arquivo, string Texto)> Fontes(string pasta) =>
+        Arquivos(pasta).Select(c => (c, SemComentarios(File.ReadAllText(Path.Combine(Raiz, c)))));
 
     public static string SemComentarios(string texto) =>
         Comentario().Replace(texto, "");

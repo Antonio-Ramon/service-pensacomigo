@@ -145,7 +145,7 @@ Suporta **um único nível de resposta**. Um comentário raiz tem `parent_id = n
 #### Like
 Curtida com deduplicação por `viewer_hash` (hash do visitante), com constraint de unicidade `(post_id, viewer_hash)` para impedir múltiplas curtidas do mesmo visitante.
 
-> **Visualizações:** tratadas de forma simplificada — apenas a coluna `qtd_visualizacoes` na tabela `posts`, **incrementada crua a cada acesso, sem proteção contra refresh**. Não há tabela dedicada de views. Upgrade para dedup por cache marcado no código com comentário `ponytail:` caso o número precise ser preciso.
+> **Visualizações:** tratadas de forma simplificada — apenas a coluna `qtd_visualizacoes` na tabela `posts`, **incrementada crua a cada acesso, sem proteção contra refresh**. Não há tabela dedicada de views. Upgrade para dedup por cache, caso o número precise ser preciso.
 
 ### 5.3 Diagrama de Entidades
 
@@ -361,7 +361,7 @@ API RESTful versionada (`/api/v1`), com controllers magros que apenas orquestram
 
 Todos os pontos anteriormente em aberto foram resolvidos no grilling de arquitetura (ver Decisões #9–18):
 
-- ~~Incremento de visualizações~~ → cru, sem proteção (Decisão #7/entidade); upgrade marcado com `ponytail:`.
+- ~~Incremento de visualizações~~ → cru, sem proteção (Decisão #7/entidade).
 - ~~Upload Supabase Storage~~ → multipart pelo backend, que repassa ao Storage (Decisão #14, revisada).
 - ~~Modelo de blocos + mapeamento jsonb~~ → flat + conversor manual, sem GIN (Decisão #10).
 - ~~Geração de slug~~ → do título na criação, congelado, sufixo `-N` (Decisão #13).

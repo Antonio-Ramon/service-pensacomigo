@@ -37,7 +37,7 @@ A variante sem correção fica nos testes: ela prova que o verificador ainda enx
 - **A ordem de entrega dos avisos.** O modelo avisa junto do commit. Na API o aviso sai depois, e dois avisos podem chegar trocados. O token de concorrência não resolve isso.
 - **Curtir ou descurtir enquanto o post é deletado**, queda do processo ou da conexão no meio, e os outros campos do post (título, blocos, tags).
 
-O limite de comentários ficou de fora: ler e gravar é um passo só, dentro de um `lock`, e a propriedade em `LimiteDeComentariosPropriedadesTests` já cobre. O furo que resta (uma contagem por instância da API) está anotado no código.
+O limite de comentários ficou de fora: ler e gravar é um passo só, dentro de um `lock`, e a propriedade em `LimiteDeComentariosPropriedadesTests` já cobre. O furo que resta é a contagem por instância da API.
 
 ## Como se mantém junto do código
 
