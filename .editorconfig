@@ -1,0 +1,33 @@
+# HARD RULES de analisador. Triagem e motivos em docs/regras-hard.md.
+root = true
+
+[*.cs]
+dotnet_diagnostic.CA1001.severity = error
+dotnet_diagnostic.CA1810.severity = error
+dotnet_diagnostic.CA1825.severity = error
+dotnet_diagnostic.CA1835.severity = error
+dotnet_diagnostic.CA1846.severity = error
+dotnet_diagnostic.CA1851.severity = error
+dotnet_diagnostic.CA1854.severity = error
+dotnet_diagnostic.CA1861.severity = error
+dotnet_diagnostic.CA1869.severity = error
+dotnet_diagnostic.CA2012.severity = error
+dotnet_diagnostic.CA2014.severity = error
+dotnet_diagnostic.CA2016.severity = error
+dotnet_diagnostic.CA1707.severity = error
+dotnet_diagnostic.CA1852.severity = error
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA2213.severity = error
+dotnet_diagnostic.SYSLIB1045.severity = error
+
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1852.severity = warning
+dotnet_diagnostic.CA2213.severity = none
+dotnet_diagnostic.SYSLIB1045.severity = warning
+
+[tools/**.cs]
+dotnet_diagnostic.CA1305.severity = warning
+
+[**/Migrations/*.cs]
+generated_code = true
