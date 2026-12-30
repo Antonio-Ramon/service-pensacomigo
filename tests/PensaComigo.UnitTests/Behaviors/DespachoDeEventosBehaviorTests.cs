@@ -13,9 +13,9 @@ namespace PensaComigo.UnitTests.Behaviors;
 /// </summary>
 public class DespachoDeEventosBehaviorTests
 {
-    private record Evento : INotification;
+    private sealed record Evento : INotification;
 
-    private record Comando : ICommand<string>;
+    private sealed record Comando : ICommand<string>;
 
     private sealed class PublisherFake : IPublisher
     {

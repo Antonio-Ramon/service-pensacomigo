@@ -4,8 +4,8 @@ Regra aqui é limite que a máquina cobra, não pedido. Lista de exceção é le
 
 ## Como a violação é barrada
 
-1. **Não compila:** referência de projeto e `.editorconfig` (analisadores em `error`).
-2. **Reprova o CI:** testes em `tests/PensaComigo.UnitTests/Arquitetura/`.
+1. **Não compila:** `.editorconfig` (analisadores em `error`).
+2. **Reprova o CI:** testes em `tests/PensaComigo.UnitTests/Arquitetura/`, inclusive a direção das referências entre projetos.
 3. **Não entra na `main`:** checks obrigatórios. **Ainda não ligado:** hoje um PR vermelho pode ser mergeado.
 
 Quem edita o repo pode editar a regra. A proteção é a mudança aparecer no diff. Busca por texto pega descuido, não é prova.
@@ -35,20 +35,31 @@ Clean Architecture, CQRS com MediatR, uma pasta por caso de uso. Teste: `Arquite
 
 Descurtidas simultâneas do mesmo visitante zeram o contador (reproduzido: 0 com 2 curtidas reais). A rota é pública. Correção adiada por decisão do dono em 2026-12-29.
 
-## Definidas e ainda sem trava
+## Quanto está travado
 
-O catálogo abaixo diz o que a máquina **pode** cobrar. Destas, ainda não têm trava:
+Das 130 práticas, a máquina **pode** cobrar 36. **29 têm trava hoje.** Sem trava:
 
 - `dn-A1`: congelar o contrato HTTP e o JSON de `Bloco`.
 - `dn-A7`: propriedades comuns em `Directory.Build.props`.
 - `dn-A10`: `.binlog` fora do git.
 - `data-28`: `.http` aponta para rota existente.
+- `diag-A9` (`CA1310`): 10 violações, uma em `src`.
 - `test-R7`: zero testes executados reprova o CI.
-- `test-R8` parcial: confere solução e CI, não a execução.
-- `diag-A9` (`CA1310`): não está no `.editorconfig`.
-- Avisos de `CA1305`, `CA1852` e `SYSLIB1045` em `tests/` e `tools/` **não são catraca**: podem crescer. São 15 hoje, 4 deles dos próprios testes de arquitetura.
+- `test-R31`: asserção comentada (a busca ignora comentários).
+
+`test-R8` é parcial: confere solução e CI, não a execução.
+
+`CA1305`, `CA1852` e `SYSLIB1045` estão sem violações e são erro em todo o repo. As regras de desempenho (`CA1846`, `CA1851`, `CA1854`, `CA1861`) valem só fora de `tests/`.
+
+Candidatas, ainda não avaliadas: `xunit.analyzers` (já vem com o `xunit`) no lugar de parte das buscas por texto, e `BannedApiAnalyzers` para relógio e APIs proibidas com checagem por tipo.
+
+Mudança em arquivo de regra aparece com aviso no relatório do PR.
 
 # Catálogo das práticas das skills oficiais
+
+Retrato do levantamento sobre o commit `8e635cc`. Onde divergir de "Quanto está travado", vale a seção de cima.
+
+Legenda: *Barrar já*: 0 violações, vira erro. *Catraca*: violações congeladas, a lista só diminui. *Só revisão*: máquina não decide sem acertar código correto. *Descartar*: não se aplica. `T`: teste que lê o fonte. `G`: busca por texto. `dn`, `data`, `diag`, `test`: plugin de origem; `CR`, `SK`, `TA`, `TR`, `TB`, `TE` abreviam arquivos do plugin.
 
 Fonte: plugins de `dotnet/skills`. Os mecanismos são proposta nossa: os plugins não citam analisadores.
 
@@ -69,7 +80,7 @@ Fonte: plugins de `dotnet/skills`. Os mecanismos são proposta nossa: os plugins
 | diag-A2 | Não use `async void`. | diag: async-patterns | T | 0: `G 'async void' src tests tools` | baixo |
 | diag-A3 | Não crie `new HttpClient()` por chamada. | diag: CR, SK | T que ignora comentários, só em `src` | 0 reais: `G 'new HttpClient\(' src` acha 1 comentário | baixo |
 | diag-A4 | Cacheie `JsonSerializerOptions`. | diag: CR | CA1869 = error | 0: build com a regra ligada | baixo |
-| diag-A5 | Use `[GeneratedRegex]` em regex literal. | diag: CR, SK | SYSLIB1045 = error em `src` | src 0; tests 3 (catraca): build com a regra ligada | baixo |
+| diag-A5 | Use `[GeneratedRegex]` em regex literal. | diag: CR, SK | SYSLIB1045 = error | 0 hoje (eram 7 em tests): build com a regra ligada | baixo |
 | diag-A7 | Não dê `await` duas vezes no mesmo `ValueTask`. | diag: CR | CA2012 = error | 0: idem | baixo |
 | diag-A8 | Sem `stackalloc` em laço. | diag: CR | CA2014 = error | 0: idem | baixo |
 | diag-A10 | Use `TryGetValue`, não `ContainsKey` + indexador. | diag: CR | CA1854 = error | 0: idem | baixo |
@@ -89,7 +100,7 @@ Fonte: plugins de `dotnet/skills`. Os mecanismos são proposta nossa: os plugins
 
 | IDs | Regra | Fonte | Mecanismo | Violações hoje (comando) | Risco de falso positivo |
 |---|---|---|---|---|---|
-| diag-A9 | Informe `StringComparison` em comparação não linguística. | diag: CR | CA1310 na catraca (não usar CA1307) | 10 (src 1, tests 5, tools 4): build `latest-all` | baixo: não dispara no predicado EF |
+| diag-A9 | Informe `StringComparison` em comparação não linguística. | diag: CR | CA1310, ainda sem trava (não usar CA1307) | 10 (src 1, tests 5, tools 4): build `latest-all` | baixo: não dispara no predicado EF |
 | dn-A7 | Declare propriedades comuns só em `Directory.Build.props`. | dn: msbuild/antipatterns | T com lista dos `.csproj` atuais | 8: `G '<TargetFramework>' '*.csproj'` | baixo |
 | data-28 | Todo `.http` aponta para rota existente. | data: SCAF | T compara `.http` com as rotas, como o do `FEATURE_MAP` | 1 (`/weatherforecast/`): `grep GET src/PensaComigo.Web/PensaComigo.Web.http` | baixo |
 | test-R3 | Sem estado estático mutável em teste. | test: TR/anti-patterns | T por reflexão, lista com os 2 campos | 2: `FakeGoogle.Email`, `StorageFake.UltimoContentType` | médio: cache estático legítimo |
@@ -145,7 +156,7 @@ Fonte: plugins de `dotnet/skills`. Os mecanismos são proposta nossa: os plugins
 | data-22 | Keyset no lugar de `Skip`/`Take`. | data: EF | - | conflita com página/total do Gridify | - |
 | diag-C10 | Disparo de PerfView. | diag: dotnet-trace-collect/SKILL | - | PerfView é Windows; imagem é Linux | - |
 
-**Delegadas ao catálogo de arquitetura (2):** data-7 (contador gravado na hora e `Like` salvo depois, sem transação em `CurtirPost` e `DescurtirPost`: **defeito provável, não reproduzido**) e data-17 (`SaveChanges` só no `DbContext`; 0 violações).
+**Delegadas às regras de arquitetura (2):** data-7 (contador gravado na hora e `Like` salvo depois, sem transação em `CurtirPost` e `DescurtirPost`: **defeito reproduzido em 2026-12-29**) e data-17 (`SaveChanges` só no `DbContext`; 0 violações).
 
 Fora das 130, já descartados nos relatórios: blocos "não se aplica" (compatibilidade de biblioteca, multi-targeting, targets MSBuild, NativeAOT, .NET Framework, MSTest, Blazor).
 
@@ -194,5 +205,5 @@ Contagem: (ID, arquivo, linha, coluna) únicos com `AnalysisLevel=latest-all`, s
 
 ## Totais
 
-Das **130** práticas, a máquina impõe **36** (30 barrar já, 6 em catraca). Só revisão: 89. Descartar: 3. Delegadas: 2.
+Das **130** práticas, a máquina pode cobrar **36** (30 barrar já, 6 em catraca); 29 têm trava hoje. Só revisão: 89. Descartar: 3. Delegadas: 2.
 "Barrar já" baseado em grep pega o texto, não o tipo: é trava contra descuido, não prova.

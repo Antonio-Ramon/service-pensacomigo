@@ -6,7 +6,7 @@ namespace PensaComigo.UnitTests.Arquitetura;
 /// Lê o fonte, não o assembly: `using` e nome qualificado somem na compilação, e referência de
 /// projeto transitiva deixaria a fronteira passar.
 /// </summary>
-internal static class Codigo
+internal static partial class Codigo
 {
     public static readonly string Raiz = AcharRaiz();
 
@@ -23,7 +23,7 @@ internal static class Codigo
     }
 
     public static string SemComentarios(string texto) =>
-        Regex.Replace(texto, @"/\*.*?\*/|(?<![:""'])//[^\n]*", "", RegexOptions.Singleline);
+        Comentario().Replace(texto, "");
 
     /// <summary>Ocorrências por arquivo, no formato "caminho: n".</summary>
     public static List<string> Contar(string pasta, string padrao, Func<string, bool>? vale = null) =>
@@ -55,4 +55,7 @@ internal static class Codigo
             pasta = pasta.Parent;
         return pasta?.FullName ?? throw new InvalidOperationException("Raiz do repo não encontrada.");
     }
+
+    [GeneratedRegex(@"/\*.*?\*/|(?<![:""'])//[^\n]*", RegexOptions.Singleline)]
+    private static partial Regex Comentario();
 }

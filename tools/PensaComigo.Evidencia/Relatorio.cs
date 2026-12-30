@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 
@@ -18,7 +19,7 @@ public static class Relatorio
         var falhas = new List<string>();
 
         md.Append("## Relatório de execução\n\n");
-        md.Append($"Gerado pelo CI para o commit `{commit}`, já juntado com a `main`.\n\n");
+        md.Append(CultureInfo.InvariantCulture, $"Gerado pelo CI para o commit `{commit}`, já juntado com a `main`.\n\n");
         md.Append("| Check | Resultado | Aprovados | Reprovados | Ignorados |\n|---|---|---|---|---|\n");
         foreach (var check in checks)
         {
@@ -35,7 +36,7 @@ public static class Relatorio
                     .Select(r => (string)r.Attribute("testName")!));
             }
 
-            md.Append($"| {check.Nome} | {Traduzir(check.Conclusao)} | {contagem} |\n");
+            md.Append(CultureInfo.InvariantCulture, $"| {check.Nome} | {Traduzir(check.Conclusao)} | {contagem} |\n");
         }
 
         Listar(md, "Testes que reprovaram", falhas);
@@ -47,22 +48,31 @@ public static class Relatorio
         {
             md.Append("| id | Rota | Acesso |\n|---|---|---|\n");
             foreach (var rota in afetadas.SelectMany(f => mapa.Rotas.Where(r => r.Id == f.Id)))
-                md.Append($"| `{rota.Id}` | `{rota.Metodo} {rota.Caminho}` | {rota.Acesso} |\n");
+                md.Append(CultureInfo.InvariantCulture, $"| `{rota.Id}` | `{rota.Metodo} {rota.Caminho}` | {rota.Acesso} |\n");
         }
 
         // Persistência, Program.cs e afins não pertencem a uma funcionalidade só.
         Listar(md, "Código compartilhado: pode afetar qualquer funcionalidade",
             [.. arquivos.Where(a => a.StartsWith("src/", StringComparison.Ordinal) && !mapa.TemDono(a))]);
 
+        // Sem check obrigatório, ver a mudança é a defesa contra aumentar uma lista congelada.
+        Listar(md, "⚠️ Arquivos de regra alterados: confira se nenhuma trava foi afrouxada", [.. arquivos.Where(DefineRegra)]);
+
         return md.ToString();
     }
+
+    private static bool DefineRegra(string arquivo) =>
+        arquivo is ".editorconfig" or "docs/regras-hard.md" or "CLAUDE.md"
+        || arquivo.StartsWith(".github/", StringComparison.Ordinal)
+        || arquivo.Contains("/Arquitetura/", StringComparison.Ordinal)
+        || arquivo.StartsWith("tools/PensaComigo.Evidencia/", StringComparison.Ordinal);
 
     private static void Listar(StringBuilder md, string titulo, List<string> itens)
     {
         if (itens.Count == 0) return;
-        md.Append($"\n### {titulo}\n\n");
-        foreach (var item in itens.Take(MaximoListado)) md.Append($"- `{Limpar(item)}`\n");
-        if (itens.Count > MaximoListado) md.Append($"- e mais {itens.Count - MaximoListado}\n");
+        md.Append(CultureInfo.InvariantCulture, $"\n### {titulo}\n\n");
+        foreach (var item in itens.Take(MaximoListado)) md.Append(CultureInfo.InvariantCulture, $"- `{Limpar(item)}`\n");
+        if (itens.Count > MaximoListado) md.Append(CultureInfo.InvariantCulture, $"- e mais {itens.Count - MaximoListado}\n");
     }
 
     /// <summary>Nome de teste e de arquivo vêm do PR: não podem fechar o trecho de código nem quebrar a linha.</summary>

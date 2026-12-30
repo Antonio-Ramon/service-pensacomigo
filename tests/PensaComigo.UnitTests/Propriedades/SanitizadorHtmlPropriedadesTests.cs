@@ -5,7 +5,7 @@ using PensaComigo.Application.Common;
 
 namespace PensaComigo.UnitTests.Propriedades;
 
-public class SanitizadorHtmlPropriedadesTests
+public partial class SanitizadorHtmlPropriedadesTests
 {
     // Escrita de novo aqui de propósito: se alguém afrouxar a lista do sanitizador, o teste acusa.
     private static readonly HashSet<string> Tags =
@@ -57,8 +57,13 @@ public class SanitizadorHtmlPropriedadesTests
     private static bool LinkSeguro(string? href)
     {
         // Navegador ignora espaço e caractere de controle ao ler o esquema.
-        var visto = Regex.Replace(href ?? "", @"[\x00-\x20]", "").ToLowerInvariant();
-        var esquema = Regex.Match(visto, "^([a-z][a-z0-9+.-]*):");
+        var visto = Controle().Replace(href ?? "", "").ToLowerInvariant();
+        var esquema = Esquema().Match(visto);
         return !esquema.Success || esquema.Groups[1].Value is "http" or "https";
     }
+
+    [GeneratedRegex(@"[\x00-\x20]")]
+    private static partial Regex Controle();
+    [GeneratedRegex("^([a-z][a-z0-9+.-]*):")]
+    private static partial Regex Esquema();
 }
