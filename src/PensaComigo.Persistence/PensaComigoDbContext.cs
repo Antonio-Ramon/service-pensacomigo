@@ -11,7 +11,6 @@ public class PensaComigoDbContext : DbContext, IUnitOfWork
     {
     }
 
-    // IUnitOfWork: o commit atômico que o UnitOfWorkBehavior chama ao fim de um Command.
     public Task<int> CommitAsync(CancellationToken ct = default) => SaveChangesAsync(ct);
 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
@@ -26,7 +25,6 @@ public class PensaComigoDbContext : DbContext, IUnitOfWork
         // Busca insensível a acento (issue #30): unaccent() nos maps do Gridify.
         modelBuilder.HasPostgresExtension("unaccent");
 
-        // Aplica toda IEntityTypeConfiguration da pasta Configurations automaticamente
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PensaComigoDbContext).Assembly);
     }
 }

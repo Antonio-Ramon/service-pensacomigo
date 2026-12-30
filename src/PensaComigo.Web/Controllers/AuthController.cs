@@ -20,7 +20,6 @@ public class AuthController(
     public const string CookieSessao = "pc_sessao";
     private const string CookieOAuth = "pc_oauth";
 
-    /// <summary>Controller magro: recebe, delega ao MediatR, devolve. Zero regra aqui.</summary>
     [HttpPost("login")]
     [AllowAnonymous]
     public async Task<ActionResult<LoginResponse>> Login(

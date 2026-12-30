@@ -10,10 +10,6 @@ using PensaComigo.Persistence;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>
-/// Ticket 03: criar tag exige JWT; a listagem é pública. Testa o trem inteiro
-/// (controller → MediatR → handler → Postgres real) em cima do harness da Fatia 8.
-/// </summary>
 public class TagsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     [Fact]
@@ -37,25 +33,21 @@ public class TagsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComig
         var marca = Guid.NewGuid().ToString("N")[..8];
         var slug = $"saude-mental-{marca}";
 
-        // Autor cria (acento vira slug limpo).
         var criada = await autenticado.PostAsJsonAsync("/api/v1/tags", new { nome = $"Saúde Mental {marca}" });
         criada.EnsureSuccessStatusCode();
         var tag = await criada.Content.ReadFromJsonAsync<TagResponse>();
         Assert.Equal(slug, tag!.Slug);
 
-        // Leitor anônimo enxerga a tag recém-criada — resposta no envelope { items, totalItems }.
         var anonimo = factory.CreateClient();
         var pagina = await anonimo.GetFromJsonAsync<Pagina<TagResponse>>("/api/v1/tags");
         Assert.Contains(pagina!.Items, t => t.Slug == slug);
         Assert.True(pagina.TotalItems >= 1);
 
-        // Filtro dinâmico do Gridify (DSL na querystring, traduzida pra SQL).
         var filtrada = await anonimo.GetFromJsonAsync<Pagina<TagResponse>>($"/api/v1/tags?filter=slug={slug}");
         Assert.Equal(1, filtrada!.TotalItems);
         Assert.Equal(slug, filtrada.Items.Single().Slug);
     }
 
-    // Reusa o próprio gerador de JWT da API (via DI) e o usuário do seed pra emitir um token válido.
     private async Task<string> TokenDoSeedAsync()
     {
         using var scope = factory.Services.CreateScope();

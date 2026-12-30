@@ -14,11 +14,8 @@ using PensaComigo.Persistence;
 namespace PensaComigo.IntegrationTests;
 
 /// <summary>
-/// Ticket 08: curtir/descurtir anônimo, deduplicado por visitante.
-/// <para>
 /// Cada teste usa um <b>User-Agent próprio</b>: o hash do visitante nasce de IP + User-Agent,
 /// e é ele que o índice único usa — com um UA só, um teste curtiria "de novo" pelo outro.
-/// </para>
 /// </summary>
 public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
@@ -98,7 +95,6 @@ public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
         Assert.Equal(2, await ContarLikesAsync(post.Id));
         Assert.Equal(2, await ContadorAsync(post.Id));
 
-        // E o descurtir de um não leva a curtida do outro junto.
         await leitorB.DeleteAsync($"/api/v1/posts/{post.Id}/curtidas");
 
         Assert.Equal(1, await ContarLikesAsync(post.Id));
@@ -171,7 +167,6 @@ public class CurtidasTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
         return await db.Posts.AsNoTracking().Where(p => p.Id == postId).Select(p => p.QtdCurtidas).FirstAsync();
     }
 
-    /// <summary>Cliente anônimo com identidade de visitante única.</summary>
     private HttpClient ClienteVisitante()
     {
         var client = factory.CreateClient();

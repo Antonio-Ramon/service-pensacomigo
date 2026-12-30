@@ -6,7 +6,6 @@ public sealed record Funcionalidade(string Id, string[] Codigo, string[] Testes)
 
 public sealed record Rota(string Id, string Metodo, string Caminho, string Acesso);
 
-/// <summary>Lê as tabelas do FEATURE_MAP.md.</summary>
 public sealed partial class MapaDeFuncionalidades
 {
     public IReadOnlyList<Funcionalidade> Funcionalidades { get; }

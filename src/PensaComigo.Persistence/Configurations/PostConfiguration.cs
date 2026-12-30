@@ -35,7 +35,6 @@ public class PostConfiguration : IEntityTypeConfiguration<Post>
         builder.HasIndex(p => p.DataCriacao);
         builder.HasIndex(p => p.DataPublicacao);   // ordem padrão do feed
 
-        // Fatia 2 aprofunda: List<Bloco> serializado como coluna jsonb (blob).
         // ValueComparer garante que o EF detecte mutação dentro da lista.
         var opts = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         var comparer = new ValueComparer<List<Bloco>>(
@@ -57,7 +56,6 @@ public class PostConfiguration : IEntityTypeConfiguration<Post>
                .HasForeignKey(p => p.EtapaId)
                .OnDelete(DeleteBehavior.Restrict);
 
-        // N:N com Tag → tabela de junção post_tags
         builder.HasMany(p => p.Tags)
                .WithMany(t => t.Posts)
                .UsingEntity(

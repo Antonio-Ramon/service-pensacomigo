@@ -7,7 +7,6 @@ using PensaComigo.Domain.Common;
 
 namespace PensaComigo.Web.Controllers;
 
-/// <summary>"Quem escreve" da home: público, anônimo (issue #22).</summary>
 [ApiController]
 [Route("api/v1/[controller]")]
 public class AutoresController(ISender mediator) : ControllerBase

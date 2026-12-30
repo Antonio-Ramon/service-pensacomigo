@@ -20,7 +20,6 @@ public sealed class LimitadorDeComentarios(IMemoryCache cache)
 
     private readonly Lock _trava = new();
 
-    /// <summary>Contabiliza mais um comentário do visitante, ou estoura 429.</summary>
     public void Registrar(string visitante)
     {
         var chave = $"comentarios:{visitante}";

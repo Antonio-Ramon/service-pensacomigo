@@ -4,10 +4,6 @@ using PensaComigo.Domain.ValueObjects;
 
 namespace PensaComigo.Application.Common;
 
-/// <summary>
-/// Tempo de leitura em minutos, calculado na Application ao salvar o post
-/// (campo calculado no handler, não na entidade — ver CLAUDE.md).
-/// </summary>
 public static partial class CalculadoraTempoLeitura
 {
     // ponytail: 200 ppm é a média usada por Medium/estudos de leitura silenciosa;

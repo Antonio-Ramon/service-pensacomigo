@@ -3,7 +3,6 @@ using PensaComigo.Application.Common;
 
 namespace PensaComigo.Application.Links.Preview;
 
-/// <summary>Baixa a página (seam com guarda de SSRF) e extrai o Open Graph com função pura.</summary>
 public class ObterPreviewLinkQueryHandler(IBuscadorPaginaExterna buscador)
     : IRequestHandler<ObterPreviewLinkQuery, LinkPreviewResponse>
 {

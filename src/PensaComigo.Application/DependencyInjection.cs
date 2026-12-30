@@ -31,7 +31,6 @@ public static class DependencyInjection
         services.AddMemoryCache();
         services.AddSingleton<LimitadorDeComentarios>();
 
-        // Buffer de eventos da requisição (Fatia 23). Scoped: uma fila por requisição.
         services.AddScoped<FilaDeEventos>();
 
         return services;

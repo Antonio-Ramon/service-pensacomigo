@@ -12,7 +12,7 @@ using PensaComigo.Persistence;
 namespace PensaComigo.IntegrationTests;
 
 /// <summary>
-/// Ticket 05: criar post. O que só o Postgres real prova — o jsonb do conteúdo,
+/// O que só o Postgres real prova — o jsonb do conteúdo,
 /// as linhas de junção post_tags e o índice único do slug.
 /// </summary>
 public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
@@ -160,7 +160,7 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         var tag = await CriarTagAsync(autor, $"Presença {Guid.NewGuid():N}");
         var criado = await CriarPostAsync(autor, $"Abrir e contar {Guid.NewGuid():N}", tag);
 
-        var anonimo = factory.CreateClient();   // sem token: leitura é pública
+        var anonimo = factory.CreateClient();
         var resp = await anonimo.GetAsync($"/api/v1/posts/{criado.Slug}");
 
         resp.EnsureSuccessStatusCode();
@@ -206,7 +206,7 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         Assert.Equal(1, pagina!.TotalItems);
         var item = Assert.Single(pagina.Items);
         Assert.Equal(meu.Id, item.Id);
-        Assert.Equal("Antonio Ramon", item.Autor.Nome);   // card da home: autor + tags no resumo
+        Assert.Equal("Antonio Ramon", item.Autor.Nome);
         Assert.Equal(tag, Assert.Single(item.Tags).Id);
     }
 
@@ -250,7 +250,6 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         Assert.Equal(HttpStatusCode.NotFound,
             (await anonimo.GetAsync($"/api/v1/posts/{rascunho.Slug}")).StatusCode);
 
-        // Autor logado vê o rascunho na listagem, com o status no DTO.
         var doAutor = await (await autor.GetAsync($"/api/v1/posts?filter=titulo=*{marca}"))
             .Content.ReadFromJsonAsync<Pagina<PostResumoResponse>>();
         var item = Assert.Single(doAutor!.Items);

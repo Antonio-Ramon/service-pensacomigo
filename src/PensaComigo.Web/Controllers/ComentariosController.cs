@@ -34,7 +34,6 @@ public class ComentariosController(ISender mediator, HashVisitante hash) : Contr
         return Ok(await mediator.Send(command, ct));
     }
 
-    /// <summary>Conversa do post (pública). Só aprovados, raízes paginadas com suas respostas.</summary>
     [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<Pagina<ComentarioListaResponse>>> Listar(
@@ -51,7 +50,6 @@ public class ComentariosController(ISender mediator, HashVisitante hash) : Contr
     private Guid? UsuarioLogado =>
         Guid.TryParse(User.FindFirstValue(JwtRegisteredClaimNames.Sub), out var id) ? id : null;
 
-    /// <summary>Esconde o comentário (aprovado = false). Só admin — ver policy no Program.cs.</summary>
     [Authorize(Policy = "Admin")]
     [HttpPatch("{id:guid}/ocultar")]
     public async Task<IActionResult> Ocultar(Guid id, CancellationToken ct)
@@ -61,7 +59,6 @@ public class ComentariosController(ISender mediator, HashVisitante hash) : Contr
         return NoContent();
     }
 
-    /// <summary>Desfaz o ocultar. Só admin — que é quem enxerga o comentário oculto na listagem.</summary>
     [Authorize(Policy = "Admin")]
     [HttpPatch("{id:guid}/reexibir")]
     public async Task<IActionResult> Reexibir(Guid id, CancellationToken ct)

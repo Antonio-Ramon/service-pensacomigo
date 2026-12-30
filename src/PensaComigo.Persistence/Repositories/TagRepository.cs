@@ -38,10 +38,8 @@ public class TagRepository(PensaComigoDbContext db) : ITagRepository
     public async Task AdicionarAsync(Tag tag, CancellationToken ct = default) =>
         await db.Tags.AddAsync(tag, ct);
 
-    // COUNT direto na junção: não carrega post nenhum pra memória.
     public Task<int> ContarPostsAsync(Guid id, CancellationToken ct = default) =>
         db.Posts.CountAsync(p => p.Tags.Any(t => t.Id == id), ct);
 
-    // Só rastreia a remoção. O SaveChanges fica pro UnitOfWorkBehavior.
     public void Remover(Tag tag) => db.Tags.Remove(tag);
 }

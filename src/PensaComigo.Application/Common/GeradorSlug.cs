@@ -4,10 +4,6 @@ using System.Text.RegularExpressions;
 
 namespace PensaComigo.Application.Common;
 
-/// <summary>
-/// Deriva slug de um texto livre e resolve colisão com sufixo numérico.
-/// Função pura: sem I/O, sem DI — quem consulta o banco é o handler.
-/// </summary>
 public static partial class GeradorSlug
 {
     /// <summary>"Saúde Mental!" → "saude-mental". Tira acento, minúscula, não-alfanumérico vira hífen.</summary>

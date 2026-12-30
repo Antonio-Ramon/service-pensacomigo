@@ -5,7 +5,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Posts.Listar;
 
-/// <summary>Sem regra: repassa a consulta ao repo e projeta pro card do feed.</summary>
 public class ListarPostsQueryHandler(IPostRepository posts)
     : IRequestHandler<ListarPostsQuery, Pagina<PostResumoResponse>>
 {

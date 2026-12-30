@@ -34,11 +34,9 @@ public class AuthFluxoTests(PensaComigoApiFactory factory) : IClassFixture<Pensa
         FakeGoogle.Email = await EmailDoSeedAsync();
         var client = ClienteSemRedirect();
 
-        // 1. iniciar: captura state e cookie
         var iniciar = await client.GetAsync("/api/v1/auth/google/iniciar");
         var (state, cookieOAuth) = ExtrairStateECookie(iniciar);
 
-        // 2. callback: state confere → 302 pro destino + Set-Cookie pc_sessao
         var req = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/auth/google/callback?code=fake-code&state={state}");
         req.Headers.Add("Cookie", cookieOAuth);
         var callback = await client.SendAsync(req);
@@ -47,7 +45,6 @@ public class AuthFluxoTests(PensaComigoApiFactory factory) : IClassFixture<Pensa
         var sessao = Assert.Single(callback.Headers.GetValues("Set-Cookie"), c => c.StartsWith("pc_sessao="));
         Assert.Contains("httponly", sessao, StringComparison.OrdinalIgnoreCase);
 
-        // 3. o cookie (sem Authorization) autentica uma rota [Authorize]
         var valorSessao = sessao.Split(';')[0];
         var autenticada = new HttpRequestMessage(HttpMethod.Post, "/api/v1/tags")
         {
@@ -110,7 +107,6 @@ public class AuthFluxoTests(PensaComigoApiFactory factory) : IClassFixture<Pensa
         return (await db.Usuarios.AsNoTracking().FirstAsync(u => u.Nome.StartsWith("Antonio"))).Email;
     }
 
-    /// <summary>Fake dos dois seams: devolve um id_token de mentira e o "valida" pro email do seed.</summary>
     private sealed class FakeGoogle : IGoogleCodeExchanger, IGoogleTokenValidator
     {
         public static string Email = "";

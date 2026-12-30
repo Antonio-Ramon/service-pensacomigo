@@ -4,11 +4,6 @@ using PensaComigo.Persistence;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>
-/// Prova que a fundação (Ticket 01) está de pé: a API sobe, a DI resolve o DbContext,
-/// a migration aplica num Postgres real e o seed está lá. A partir daqui, cada fatia
-/// de negócio ganha testes finos em cima deste harness.
-/// </summary>
 public class SpineSmokeTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     [Fact]

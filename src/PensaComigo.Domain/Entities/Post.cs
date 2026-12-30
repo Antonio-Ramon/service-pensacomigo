@@ -15,11 +15,9 @@ public class Post
     /// <summary>Estados de chegada que a meditação atende — persistido como integer[].</summary>
     public List<Mood> Moods { get; set; } = [];
 
-    // Etapa da trilha de leitura (opcional)
     public Guid? EtapaId { get; set; }
     public Etapa? Etapa { get; set; }
 
-    // Array de blocos, persistido como jsonb (complex type do EF 10)
     public List<Bloco> Conteudo { get; set; } = [];
 
     public string ImagemCapa { get; set; } = null!;
@@ -38,7 +36,6 @@ public class Post
     public DateTime DataCriacao { get; set; }
     public DateTime DataAtualizacao { get; set; }
 
-    // Navegações
     public ICollection<Tag> Tags { get; set; } = [];
     public ICollection<Comentario> Comentarios { get; set; } = [];
     public ICollection<Like> Likes { get; set; } = [];

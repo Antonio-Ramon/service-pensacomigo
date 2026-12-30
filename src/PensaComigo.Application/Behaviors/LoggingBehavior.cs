@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 
 namespace PensaComigo.Application.Behaviors;
 
-/// <summary>Behavior mais externo: registra início e fim de todo request.</summary>
 public class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
     : IPipelineBehavior<TRequest, TResponse> where TRequest : notnull
 {

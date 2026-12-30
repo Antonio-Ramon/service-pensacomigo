@@ -1,7 +1,6 @@
 namespace PensaComigo.Application.Common;
 
 /// <summary>
-/// Lista de termos proibidos em comentário. Função pura: entra texto, sai bool.
 /// Mora aqui, e não no Shared como a spec dizia, pela mesma razão do
 /// <see cref="GeradorSlug"/> — a seta é Shared → Application, então o validator
 /// nunca enxergaria de volta.

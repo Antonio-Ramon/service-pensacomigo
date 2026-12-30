@@ -13,7 +13,6 @@ public class LikeRepository(PensaComigoDbContext db) : ILikeRepository
     public Task<Like?> ObterAsync(Guid postId, string viewerHash, CancellationToken ct = default) =>
         db.Likes.FirstOrDefaultAsync(l => l.PostId == postId && l.ViewerHash == viewerHash, ct);
 
-    // Só rastreia. O SaveChanges fica pro UnitOfWorkBehavior (Fatia 5).
     public async Task AdicionarAsync(Like like, CancellationToken ct = default) =>
         await db.Likes.AddAsync(like, ct);
 

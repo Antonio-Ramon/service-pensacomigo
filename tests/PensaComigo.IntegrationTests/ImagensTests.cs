@@ -67,7 +67,6 @@ public class ImagensTests(PensaComigoApiFactory factory) : IClassFixture<PensaCo
         Assert.Equal(HttpStatusCode.UnprocessableEntity, resp.StatusCode);
     }
 
-    // Monta o corpo multipart do jeito que o navegador manda: campo "arquivo" + nome do arquivo.
     private static MultipartFormDataContent Multipart(string nomeArquivo, string conteudo = "bytes-de-imagem")
     {
         var arquivo = new ByteArrayContent(Encoding.UTF8.GetBytes(conteudo));
@@ -75,7 +74,6 @@ public class ImagensTests(PensaComigoApiFactory factory) : IClassFixture<PensaCo
         return new MultipartFormDataContent { { arquivo, "arquivo", nomeArquivo } };
     }
 
-    // Cliente com token do autor do seed e o IStorage real trocado pelo fake.
     private async Task<(HttpClient Client, Guid AutorId)> ClienteAutenticadoAsync()
     {
         using var scope = factory.Services.CreateScope();
