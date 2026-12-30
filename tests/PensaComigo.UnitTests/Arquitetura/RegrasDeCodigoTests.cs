@@ -7,7 +7,7 @@ namespace PensaComigo.UnitTests.Arquitetura;
 /// Regras de docs/regras-hard.md que nenhum analisador cobre. Busca por texto: pega descuido,
 /// não é prova. O id de cada regra é o do documento.
 /// </summary>
-public class RegrasDeCodigoTests
+public partial class RegrasDeCodigoTests
 {
     private static readonly string[] Pastas = ["src", "tests", "tools"];
 
@@ -29,7 +29,7 @@ public class RegrasDeCodigoTests
     [InlineData("test-R4: espere a asserção assíncrona", "tests", @"^\s*Assert\.\w*(Throws|Raises)\w*Async")]
     [InlineData("test-R5: não asserte Exception genérica", "tests", @"Throws(Async|Any|AnyAsync)?<(System\.)?Exception>")]
     [InlineData("test-R6: sem Console.Write em teste", "tests", @"Console\.Write")]
-    [InlineData("test-R30/R31: sem asserção trivial", "tests", @"Assert\.True\(true\)")]
+    [InlineData("test-R30: sem asserção trivial", "tests", @"Assert\.True\(true\)")]
     public void Padrao_proibido(string regra, string pasta, string padrao) =>
         Conferir(regra, Contar(pasta, padrao, ForaDasRegras));
 
@@ -59,7 +59,7 @@ public class RegrasDeCodigoTests
     [Fact]
     public void Pacote_tem_uma_versao_so()
     {
-        var divergentes = Projetos().SelectMany(p => Regex.Matches(File.ReadAllText(p), "<PackageReference Include=\"([^\"]+)\" Version=\"([^\"]+)\""))
+        var divergentes = Projetos().SelectMany(p => Referencia().Matches(File.ReadAllText(p)))
             .GroupBy(m => m.Groups[1].Value, m => m.Groups[2].Value)
             .Where(g => g.Distinct().Count() > 1).Select(g => g.Key);
 
@@ -90,4 +90,7 @@ public class RegrasDeCodigoTests
         Assert.NotEmpty(projetos);
         return projetos;
     }
+
+    [GeneratedRegex("<PackageReference Include=\"([^\"]+)\" Version=\"([^\"]+)\"")]
+    private static partial Regex Referencia();
 }

@@ -30,6 +30,13 @@ public class RelatorioTests
         </TestRun>
         """;
 
+    [Theory]
+    [InlineData(".editorconfig", true)]
+    [InlineData("tests/PensaComigo.UnitTests/Arquitetura/ArquiteturaTests.cs", true)]
+    [InlineData("src/PensaComigo.Domain/Entities/Post.cs", false)]
+    public void Avisa_quando_um_arquivo_de_regra_muda(string arquivo, bool avisa) =>
+        Assert.Equal(avisa, Gerar([arquivo]).Contains("Arquivos de regra alterados", StringComparison.Ordinal));
+
     private static string Gerar(string[] arquivos, params Check[] checks) =>
         Relatorio.Gerar(Mapa, arquivos, checks, "abc123");
 

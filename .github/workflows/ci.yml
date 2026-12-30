@@ -22,7 +22,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet restore service-pensacomigo.slnx
-      - run: dotnet format service-pensacomigo.slnx --verify-no-changes --severity error --no-restore
+      - run: dotnet format service-pensacomigo.slnx --verify-no-changes --no-restore
 
   testes-unitarios:
     runs-on: ubuntu-latest

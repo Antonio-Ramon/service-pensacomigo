@@ -21,13 +21,14 @@ dotnet_diagnostic.CA2213.severity = error
 dotnet_diagnostic.SYSLIB1045.severity = error
 
 [tests/**.cs]
+# Nome de teste usa `_`; o fake do contêiner é descartado por IAsyncLifetime.
 dotnet_diagnostic.CA1707.severity = none
-dotnet_diagnostic.CA1852.severity = warning
 dotnet_diagnostic.CA2213.severity = none
-dotnet_diagnostic.SYSLIB1045.severity = warning
-
-[tools/**.cs]
-dotnet_diagnostic.CA1305.severity = warning
+# Desempenho só vale em src.
+dotnet_diagnostic.CA1846.severity = suggestion
+dotnet_diagnostic.CA1851.severity = suggestion
+dotnet_diagnostic.CA1854.severity = suggestion
+dotnet_diagnostic.CA1861.severity = suggestion
 
 [**/Migrations/*.cs]
 generated_code = true

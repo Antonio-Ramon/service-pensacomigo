@@ -7,7 +7,7 @@ namespace PensaComigo.UnitTests.Arquitetura;
 /// A arquitetura como regra. Cada lista passada a <c>Conferir</c> é legado congelado: só diminui.
 /// Aumentar uma lista é mudar a arquitetura e precisa da decisão do dono.
 /// </summary>
-public class ArquiteturaTests
+public partial class ArquiteturaTests
 {
     [Theory]
     [InlineData("Domain", "")]
@@ -71,7 +71,7 @@ public class ArquiteturaTests
             .SelectMany(f =>
             {
                 var fatia = f.Arquivo.Split('/')[2];
-                return Regex.Matches(f.Texto, @"\bPensaComigo\.Application\.(\w+)")
+                return ReferenciaAFatia().Matches(f.Texto)
                     .Select(m => m.Groups[1].Value)
                     .Where(outra => !fatia.EndsWith(".cs") && outra != fatia && !compartilhadas.Contains(fatia)
                                     && !compartilhadas.Contains(outra))
@@ -137,7 +137,7 @@ public class ArquiteturaTests
     [InlineData("db.Database.SqlQuery<int>($\"x\")", true)]
     [InlineData("var u = \"https://ex.com\"; db.SaveChanges();", true)]
     public void Detector_de_escrita_ignora_comentario_e_pega_chamada(string linha, bool pega) =>
-        Assert.Equal(pega, Regex.IsMatch(SemComentarios(linha), EscritaDireta));
+        Assert.Equal(pega, Escrita().IsMatch(SemComentarios(linha)));
 
     [Fact]
     public void Catraca_reprova_violacao_nova_e_excecao_morta()
@@ -151,4 +151,9 @@ public class ArquiteturaTests
         Regex.Matches(File.ReadAllText(Path.Combine(Raiz, $"src/PensaComigo.{camada}/PensaComigo.{camada}.csproj")),
                 $"<(?:{elemento}) Include=\"([^\"]+)\"")
             .Select(m => m.Groups[1].Value);
+
+    [GeneratedRegex(@"\bPensaComigo\.Application\.(\w+)")]
+    private static partial Regex ReferenciaAFatia();
+    [GeneratedRegex(EscritaDireta)]
+    private static partial Regex Escrita();
 }

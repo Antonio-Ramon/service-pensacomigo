@@ -7,7 +7,7 @@ using PensaComigo.Domain.Enums;
 
 namespace PensaComigo.UnitTests.Propriedades;
 
-public class GeradorSlugPropriedadesTests
+public partial class GeradorSlugPropriedadesTests
 {
     // Pedaços, não chars soltos: um char sorteado pode ser metade de emoji, que o JSON já recusa.
     private static readonly Gen<string> Texto =
@@ -16,7 +16,7 @@ public class GeradorSlugPropriedadesTests
 
     [Fact]
     public void Slug_so_tem_minuscula_numero_e_hifen_simples() =>
-        Texto.Sample(t => Regex.IsMatch(GeradorSlug.Gerar(t), "^([a-z0-9]+(-[a-z0-9]+)*)?$"), iter: 10_000);
+        Texto.Sample(t => SlugValido().IsMatch(GeradorSlug.Gerar(t)), iter: 10_000);
 
     [Fact]
     public void Gerar_de_novo_nao_muda_o_slug() =>
@@ -50,4 +50,7 @@ public class GeradorSlugPropriedadesTests
             var primeiroLivre = Enumerable.Range(1, 13).First(n => !numeros.Contains(n));
             return GeradorSlug.ResolverColisao("post", numeros.Select(Nome)) == Nome(primeiroLivre);
         }, iter: 10_000);
+
+    [GeneratedRegex("^([a-z0-9]+(-[a-z0-9]+)*)?$")]
+    private static partial Regex SlugValido();
 }
