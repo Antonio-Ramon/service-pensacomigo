@@ -55,6 +55,11 @@ public class RelatorioTests
         Assert.Contains(aviso, Relatorio.Gerar(
             Mapa, ["docs/fluxo-do-post.md"], [], "abc123", "```mermaid\n    [*] --> A\n```", antes), StringComparison.Ordinal);
 
+    [Fact]
+    public void Avisa_quando_a_catraca_afrouxa() =>
+        Assert.Contains("- `CA1 a.cs: 1 -> 2`", Relatorio.Gerar(
+            Mapa, [], [], "abc123", "", afrouxada: [new Mudanca(new Chave("CA1", "a.cs"), 1, 2)]), StringComparison.Ordinal);
+
     private static string Gerar(string[] arquivos, params Check[] checks) =>
         Relatorio.Gerar(Mapa, arquivos, checks, "abc123", "# Fluxo\n```mermaid\nstateDiagram-v2\n    [*] --> A\n```\nfim");
 

@@ -4,8 +4,8 @@ Regra aqui é limite que a máquina cobra, não pedido. Lista de exceção é le
 
 ## Como a violação é barrada
 
-1. **Não compila:** `.editorconfig` (analisadores em `error`).
-2. **Reprova o CI:** testes em `tests/PensaComigo.UnitTests/Arquitetura/`, inclusive a direção das referências entre projetos.
+1. **Não compila:** analisadores de `Directory.Build.props`, severidades no `.editorconfig`.
+2. **Reprova o CI:** a catraca de analisadores e os testes em `tests/PensaComigo.UnitTests/Arquitetura/`, inclusive a direção das referências entre projetos.
 3. **Não entra na `main`:** checks obrigatórios. **Ainda não ligado:** hoje um PR vermelho pode ser mergeado.
 
 Quem edita o repo pode editar a regra. A proteção é a mudança aparecer no diff. Busca por texto pega descuido, não é prova.
@@ -34,23 +34,41 @@ Clean Architecture, CQRS com MediatR, uma pasta por caso de uso. Teste: `Arquite
 
 ## Quanto está travado
 
-Das 130 práticas, a máquina **pode** cobrar 36. **29 têm trava hoje.** Sem trava:
+Das 130 práticas, **31 têm trava** (eram 29: entraram `diag-A9` e `diag-B18`). Parciais: `dn-A2` (CA1031, MA0134), `dn-A3` (CA2016, MA0040), `diag-A6` (MA0009). `test-R8` confere solução e CI, não a execução. Sem trava: `dn-A1`, `dn-A7`, `dn-A10`, `data-28`, `test-R7`, `test-R31`.
 
-- `dn-A1`: congelar o contrato HTTP e o JSON de `Bloco`.
-- `dn-A7`: propriedades comuns em `Directory.Build.props`.
-- `dn-A10`: `.binlog` fora do git.
-- `data-28`: `.http` aponta para rota existente.
-- `diag-A9` (`CA1310`): 10 violações, uma em `src`.
-- `test-R7`: zero testes executados reprova o CI.
-- `test-R31`: asserção comentada (a busca ignora comentários).
+A maior parte das regras de analisador ligadas vai além do catálogo.
 
-`test-R8` é parcial: confere solução e CI, não a execução.
+Trocadas de busca por texto para analisador com tipo: `data-2`, `data-3`, `data-4`, `diag-A1`, `diag-A3`, `test-R1`, `test-R6`, `test-R22` (`BannedSymbols*.txt`), `diag-A2` (VSTHRD100), `test-R2` (xUnit1004), `test-R4` (MA0134), `diag-B21` (CS0227).
 
-`CA1305`, `CA1852` e `SYSLIB1045` estão sem violações e são erro em todo o repo. As regras de desempenho (`CA1846`, `CA1851`, `CA1854`, `CA1861`) valem só fora de `tests/`.
-
-Candidatas, ainda não avaliadas: `xunit.analyzers` (já vem com o `xunit`) no lugar de parte das buscas por texto, e `BannedApiAnalyzers` para relógio e APIs proibidas com checagem por tipo.
+Fora do catálogo: complexidade ciclomática até 10 (CA1502), método até 40 linhas ou 25 instruções (MA0051), acoplamento e herança (CA1501, CA1505, CA1506), arquivo até 200 linhas (`RegrasDeCodigoTests`, 4 arquivos com o tamanho congelado), membro e parâmetro sem uso (IDE0051, IDE0052, IDE0059, IDE0060).
 
 Mudança em arquivo de regra aparece com aviso no relatório do PR.
+
+## Catraca de analisadores
+
+- Aviso em ID **sem** violação não compila (`TreatWarningsAsErrors`). Só os IDs de `analisadores.props` seguem como aviso.
+- `analisadores.baseline` congela a contagem por (ID, arquivo). O job `catraca` reprova se alguma subir, se sobrar contagem ou se o `.props` for editado à mão. Regra de nível `info` só é cobrada aqui.
+- Conferir e regenerar:
+
+```bash
+dotnet run --project tools/PensaComigo.Evidencia -- catraca
+dotnet run --project tools/PensaComigo.Evidencia --property:TreatWarningsAsErrors=false -- catraca --regenerar
+```
+
+`--regenerar` recusa aumento. Com `--aceitar-aumento` (decisão do dono) ele grava `# aumento aceito:` no arquivo, e o relatório do PR lista o que subiu em relação à base.
+
+Limites: conta quantidade, não lugar, então trocar uma violação por outra do mesmo ID no mesmo arquivo passa. A `RS0030` é um ID só para todas as APIs proibidas: nos 2 arquivos que ainda leem o relógio, trocar a leitura por `.Result` não muda a contagem. Renomear arquivo com violação pede `--aceitar-aumento`.
+
+### Violações congeladas: 281, na ordem sugerida de tratamento
+
+| Ordem | Tema | IDs (quantidade) | Total |
+|---|---|---|---|
+| 1 | Cultura e relógio | MA0076 (16), CA1310 (11), RS0030 (2) | 29 |
+| 2 | Entrada e erro | MA0009 (15), CA1031 (1), MA0023 (1) | 17 |
+| 3 | Assíncrono e cancelamento | MA0040 (7), VSTHRD202 (5), VSTHRD103 (2, hoje só `MemoryStream`), RCS1261 (1) | 15 |
+| 4 | Tamanho e complexidade | MA0051 (8), CA1502 (5), CA1506 (3) | 16 |
+| 5 | Desenho (quase mecânico) | MA0053 (164), CA1822 (2), ASP0025 (1), ASP0027 (1) | 168 |
+| 6 | Desempenho (medir antes) | MA0176 (13), CA1848 (4), MA0089 (4), CA1859 (3), CA1873 (3), MA0020 (3), RCS1077 (3), MA0031 (2), CA1875 (1) | 36 |
 
 # Catálogo das práticas das skills oficiais
 
@@ -159,48 +177,41 @@ Fora das 130, já descartados nos relatórios: blocos "não se aplica" (compatib
 
 ## Triagem dos analisadores
 
-Contagem: (ID, arquivo, linha, coluna) únicos com `AnalysisLevel=latest-all`, sem `Migrations`, separados por pasta.
+Todos os analisadores são só de build (`PrivateAssets=all`), declarados em `Directory.Build.props` com versão fixa. Licenças conferidas no nuget.org em 2026-12-30.
 
-| ID | src | tests | tools | Total | Veredito | Motivo |
-|---|---|---|---|---|---|---|
-| CA2007 | 98 | 38 | 0 | 136 | descartar | ASP.NET Core não tem SynchronizationContext |
-| CA1707 | 0 | 134 | 0 | 134 | barrar já fora de tests | os 134 são nomes de teste; `none` em `tests/` |
-| CA1062 | 53 | 1 | 3 | 57 | descartar | ignora os nullable reference types já ativos |
-| CA2234 | 2 | 46 | 0 | 48 | descartar | URI relativa em string com `BaseAddress` é correta |
-| CA1725 | 34 | 2 | 0 | 36 | descartar | convenção do repo usa `cmd`, `q`, `ct` |
-| CA1515 | 27 | 2 | 7 | 36 | descartar | controller `internal` não é descoberto pelo MVC |
-| CA1307 | 1 | 35 | 0 | 36 | descartar | quase só `Assert.*`; a correção é CA1310 |
-| CA1002 | 18 | 0 | 0 | 18 | descartar | DTO e command com `List<T>` são corretos |
-| CA2000 | 1 | 14 | 0 | 15 | só revisão | posse transferida (HttpClient, testes) gera falso positivo |
-| CA1054 | 14 | 0 | 0 | 14 | descartar | URL em DTO é contrato externo |
-| CA1056 | 13 | 0 | 0 | 13 | descartar | idem |
-| CA1310 | 1 | 5 | 4 | 10 | catraca | comparação dependente de cultura |
-| CA2227 | 8 | 0 | 0 | 8 | descartar | EF e jsonb usam o setter |
-| CA1308 | 4 | 2 | 0 | 6 | descartar | slug e extensão precisam de minúsculas |
-| CA1305 | 0 | 0 | 6 | 6 | catraca | só em `tools/`; error em `src` |
-| CA1848 | 4 | 0 | 0 | 4 | só revisão | desempenho sem medição |
-| CA1716 | 4 | 0 | 0 | 4 | descartar | `Like` é nome do domínio |
-| CA1032 | 4 | 0 | 0 | 4 | descartar | exceções de domínio exigem mensagem |
-| CA1873 | 3 | 0 | 0 | 3 | só revisão | desempenho sem medição |
-| CA1040 | 3 | 0 | 0 | 3 | descartar | `ICommand` é marcador intencional |
-| CA1859 | 1 | 1 | 0 | 2 | só revisão | desempenho |
-| CA1852 | 0 | 2 | 0 | 2 | barrar já em src; catraca em tests | correto e barato |
-| CA1849 | 2 | 0 | 0 | 2 | descartar | os 2 são `MemoryStream.Write`, correto |
-| CA1822 | 0 | 2 | 0 | 2 | só revisão | cosmético |
-| CA1819 | 0 | 0 | 2 | 2 | descartar | record de ferramenta |
-| CA1812 | 0 | 2 | 0 | 2 | descartar | fake criado pelo DI |
-| CA1724 | 2 | 0 | 0 | 2 | descartar | `DependencyInjection` é convenção .NET |
-| CA2213 | 0 | 1 | 0 | 1 | barrar já em src; `none` em tests | conferido: `_postgres` é descartado em `IAsyncLifetime.DisposeAsync` |
-| CA1303 | 0 | 0 | 1 | 1 | descartar | sem localização |
-| CA1031 | 1 | 0 | 0 | 1 | catraca | o hit é a fronteira do `AuthController`; impede novos |
-| CA1861 | 0 | 0 | 0 | 0 (+3 em Migrations) | barrar já | excluir código gerado |
-| CA1825 | 0 | 0 | 0 | 0 (+1 em Migrations) | barrar já | excluir código gerado |
-| CA1001, CA1810, CA1835, CA1846, CA1851, CA1854, CA1869, CA2012, CA2014, CA2016 | 0 | 0 | 0 | 0 | barrar já | build com a severidade ligada ou `latest-all` |
-| SYSLIB1045 | 0 | 3 | 0 | 3 | barrar já em src; catraca em tests | correto |
+| Analisador | Versão | Licença |
+|---|---|---|
+| .NET (`AnalysisLevel=latest-all`) e ASP.NET | do SDK | MIT |
+| `Meziantou.Analyzer` | 3.0.367 | MIT |
+| `Microsoft.CodeAnalysis.BannedApiAnalyzers` | 5.6.0 | MIT |
+| `Microsoft.VisualStudio.Threading.Analyzers` | 18.13.4 | MIT |
+| `Roslynator.Analyzers` | 5.1.1 | Apache-2.0 |
+| `xunit.analyzers` (vem com o `xunit`) e EF Core (vem com o EF) | do pacote | Apache-2.0 e MIT |
 
-**IDs verificados** em learn.microsoft.com (página do ID; SYSLIB1045 em `syslib-diagnostics/syslib1040-1049`). **Sem ID por não confirmar no Learn:** `BannedApiAnalyzers`, `VSTHRD`, analisador de SQL do EF e xUnit; no lugar, teste T.
+**Não usar `SonarAnalyzer.CSharp`:** a Sonar Source-Available License v1.0 exclui do uso permitido ferramentas de IA que leem ou interpretam o que o analisador produz, e este repo é trabalhado por agentes.
+
+`AsyncFixer` e `IDisposableAnalyzers` ficaram de fora por sobreporem o que já está ligado.
+
+### Desligadas (`severity = none` no `.editorconfig`)
+
+| IDs | Motivo |
+|---|---|
+| CA2007, MA0004 | ASP.NET Core não tem `SynchronizationContext` |
+| CA1062 | ignora os nullable reference types |
+| CA2234 | URI relativa com `BaseAddress` é correta |
+| CA1515, CA1812, CA1819, CA1724, CA1303, CA1716, CA1040, CA1032 | controller e fake criados pelo framework, marcador intencional, nome de domínio, sem localização |
+| CA1054, CA1056, CA2227, CA1002, CA1308, MA0016 | contrato externo, setter exigido por EF/jsonb, `List<T>` em DTO, slug em minúsculas |
+| CA1725 | o repo usa `cmd`, `q`, `ct` |
+| CA1307, MA0001, MA0002, MA0006, MA0021 | o padrão do .NET já é ordinal; a comparação por cultura fica na CA1310 |
+| CA2000 | posse transferida gera falso positivo |
+| CA1849, MA0042 | acusam `app.Run()`, `MemoryStream.Write` e `CreateScope()`, todos corretos; fica a VSTHRD103 |
+| MA0036, RCS1196, VSTHRD003 | `partial class Program`, fábricas do CsCheck, tarefa de teste que nunca termina |
+| MA0038, MA0074 | duplicam CA1822 e CA1310 |
+| VSTHRD200, MA0048 | nomes sem sufixo `Async` e tipos relacionados no mesmo arquivo são convenção |
+| MA0003, MA0007, MA0071, MA0190, RCS1001, RCS1003, RCS1021, RCS1123, RCS1146, RCS1192 | estilo por gosto (dn-A6, data-25) |
+| CA1707, CA2213 (só `tests/`) | nome de teste usa `_`; o contêiner é descartado por `IAsyncLifetime` |
+| CA1846, CA1851, CA1854, CA1861 (só `tests/`) | desempenho só vale em produção |
 
 ## Totais
 
-Das **130** práticas, a máquina pode cobrar **36** (30 barrar já, 6 em catraca); 29 têm trava hoje. Só revisão: 89. Descartar: 3. Delegadas: 2.
-"Barrar já" baseado em grep pega o texto, não o tipo: é trava contra descuido, não prova.
+Levantamento original: a máquina podia cobrar 36 das **130** práticas (30 barrar já, 6 em catraca). Só revisão: 89. Descartar: 3. Delegadas: 2. O estado atual está em "Quanto está travado".

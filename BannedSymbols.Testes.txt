@@ -1,0 +1,3 @@
+T:System.Console;test-R6: sem Console em teste
+M:System.Threading.Thread.Sleep(System.Int32);test-R1: não sincronize teste com Thread.Sleep
+M:System.Threading.Thread.Sleep(System.TimeSpan);test-R1: não sincronize teste com Thread.Sleep

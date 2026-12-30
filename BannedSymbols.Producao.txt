@@ -1,0 +1,15 @@
+P:System.DateTime.Now;test-R22: receba TimeProvider ou a data por parâmetro
+P:System.DateTime.UtcNow;test-R22: receba TimeProvider ou a data por parâmetro
+P:System.DateTime.Today;test-R22: receba TimeProvider ou a data por parâmetro
+P:System.DateTimeOffset.Now;test-R22: receba TimeProvider ou a data por parâmetro
+P:System.DateTimeOffset.UtcNow;test-R22: receba TimeProvider ou a data por parâmetro
+M:System.Net.Http.HttpClient.#ctor;diag-A3: use IHttpClientFactory ou um cliente injetado
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler);diag-A3: use IHttpClientFactory ou um cliente injetado
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler,System.Boolean);diag-A3: use IHttpClientFactory ou um cliente injetado
+M:Microsoft.EntityFrameworkCore.RelationalQueryableExtensions.FromSqlRaw``1(Microsoft.EntityFrameworkCore.DbSet{``0},System.String,System.Object[]);data-3: SQL cru só interpolado
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRaw(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);data-3: SQL cru só interpolado
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRaw(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Collections.Generic.IEnumerable{System.Object});data-3: SQL cru só interpolado
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);data-3: SQL cru só interpolado
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Threading.CancellationToken);data-3: SQL cru só interpolado
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Collections.Generic.IEnumerable{System.Object},System.Threading.CancellationToken);data-3: SQL cru só interpolado
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.SqlQueryRaw``1(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);data-3: SQL cru só interpolado
