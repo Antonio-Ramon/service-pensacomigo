@@ -13,7 +13,9 @@ dotnet test                                               # roda unit + integrat
 dotnet test tests/PensaComigo.UnitTests                   # só um projeto de teste
 dotnet test tests/PensaComigo.E2ETests                    # e2e: API em processo próprio, só em localhost
 dotnet test --filter "FullyQualifiedName~NomeDoTeste"     # um teste específico (xUnit)
-dotnet format service-pensacomigo.slnx                     # corrige a formatação (o CI reprova se faltar)
+dotnet format whitespace service-pensacomigo.slnx          # corrige a formatação (o CI reprova se faltar)
+dotnet format style service-pensacomigo.slnx               # nunca `dotnet format` puro: reescreve o legado
+dotnet run --project tools/PensaComigo.Evidencia -- catraca   # violações de analisador não podem subir
 dotnet ef migrations add <Nome> -p src/PensaComigo.Persistence -s src/PensaComigo.Web
 dotnet ef database update -p src/PensaComigo.Persistence -s src/PensaComigo.Web
 ```
@@ -26,13 +28,13 @@ Stack: **.NET 10**, EF Core 10 + Npgsql (PostgreSQL), MediatR 14, FluentValidati
 
 - Trabalhe em branch e abra PR. Nunca faça merge, push na `main` nem force-push.
 - Nunca rode nada contra produção (Supabase, Cloud Run). `dotnet ef database update` só em banco local.
-- Antes de abrir o PR, rode build, `dotnet format --verify-no-changes` e as três suítes. O CI comenta o relatório de execução no PR; você preenche o template, inclusive "Não verificado".
+- Antes de abrir o PR, rode build, `dotnet format whitespace` e `style` com `--verify-no-changes`, a catraca e as três suítes. O CI comenta o relatório de execução no PR; você preenche o template, inclusive "Não verificado".
 - Mexeu em rota ou acesso? Atualize o `FEATURE_MAP.md`; um teste compara o mapa com as rotas reais. Comece por ele para achar o código de uma funcionalidade.
 - Mudou uma regra pura (slug, sanitização, SSRF, limite)? Atualize a propriedade em `tests/PensaComigo.UnitTests/Propriedades` e veja-a falhar com a regra quebrada. Para repetir um caso que falhou, rode com `CsCheck_Seed=<semente do log>`.
 - E2E: jornada com vários passos vai em `JornadasTests`; regra de uma requisição fica na integração. Destino externo novo precisa de resposta em `InternetFalsa`, senão o teste reprova.
 - Mudou estado, data ou anúncio do post? Edite a tabela em `FluxoDoPost.cs` e gere o diagrama de novo (comando em `docs/fluxo-do-post.md`). Handler não decide transição.
 - Mexeu no caminho de curtir, descurtir, editar ou deletar post? `tests/PensaComigo.UnitTests/Formal` roda os handlers em todas as ordens possíveis. Leia `docs/verificacao-formal.md` antes de mudar a lista de corridas conhecidas: ela encolhe com correção, não cresce.
-- As HARD RULES estão em `docs/regras-hard.md`. Não aumente lista de exceção em teste de arquitetura sem o dono pedir.
+- As HARD RULES estão em `docs/regras-hard.md`. Não aumente lista de exceção nem `analisadores.baseline` (`--aceitar-aumento`) sem o dono pedir. Diminuiu violação? Rode a catraca com `--regenerar`.
 - Nenhum comentário novo em `.cs`; o porquê vai no commit ou no PR. `ComentariosTests` cobra, e a lista dele só diminui.
 - Se um check falhar, conserte a causa. Não enfraqueça o check nem o teste.
 - Em conflito entre uma skill e a convenção deste repo, a convenção vence. Aponte a divergência.
