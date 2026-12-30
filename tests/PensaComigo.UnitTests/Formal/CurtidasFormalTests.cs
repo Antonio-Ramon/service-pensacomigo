@@ -23,7 +23,8 @@ public class CurtidasFormalTests
 
     /// <summary>
     /// Achado conhecido, adiado pelo dono: mesmo visitante, dois pedidos iguais ao mesmo tempo.
-    /// Corrigiu o produto? Esta lista encolhe; se ela crescer, surgiu uma corrida nova.
+    /// Corrigiu no handler? Esta lista encolhe; se ela crescer, surgiu uma corrida nova. Corrigiu só no
+    /// banco? Quem avisa é <c>ContraexemplosTests</c>; atualize <see cref="Banco"/> à mão.
     /// </summary>
     [Fact]
     public void Desenho_atual_so_erra_nas_corridas_conhecidas()

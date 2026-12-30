@@ -14,8 +14,8 @@ namespace PensaComigo.UnitTests.Formal;
 /// <summary>
 /// Dois pedidos do autor ao mesmo tempo (duas abas) mais o relógio vencendo a data, sobre os handlers de
 /// verdade, que executam <c>FluxoDoPost</c>. Regras: o post termina num dos <see cref="Inicios"/> ou
-/// deletado, e o feed avisado concorda com o status. Como todo início leva a outro início, o resultado
-/// vale para qualquer quantidade de rodadas, não só para a primeira.
+/// deletado, e o feed avisado concorda com o status. No desenho com versão, todo início leva a
+/// outro início, então o resultado vale para qualquer quantidade de rodadas. No atual, só fora dos achados.
 /// Limites do modelo em <c>docs/verificacao-formal.md</c>.
 /// </summary>
 public class PostFormalTests
@@ -40,7 +40,8 @@ public class PostFormalTests
 
     /// <summary>
     /// Achado conhecido: duas edições simultâneas do mesmo post. O EF grava só a coluna que cada uma mudou,
-    /// então o resultado mistura as duas. Corrigiu o produto? A lista encolhe.
+    /// então o resultado mistura as duas. Corrigiu no handler? A lista encolhe. Só no
+    /// mapeamento do banco? Quem avisa é <c>ContraexemplosTests</c>; atualize <see cref="Banco"/> à mão.
     /// </summary>
     [Fact]
     public void Desenho_atual_so_erra_nas_corridas_conhecidas() =>
