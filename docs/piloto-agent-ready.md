@@ -16,9 +16,9 @@ Os PRs 3 a 5 ganham desenho próprio depois do 2. Tornar o CI obrigatório na `m
 
 ## Depois do PR 5 (adiado pelo dono em 2026-12-29: primeiro definir as regras)
 
-1. **Curtidas:** defeito confirmado em rota pública. Oito descurtidas simultâneas do mesmo visitante zeram o contador com 2 curtidas reais. Curtir em dobro soma em dobro, pelo mesmo motivo. Causa e correção candidata em `docs/verificacao-formal.md`.
-2. **Edições simultâneas do post:** publicar durante um reagendamento deixa `Publicado` com data futura. Mesmo documento.
-3. Trocar a propriedade do sanitizador por "a segunda passada é ponto fixo".
+1. ~~Curtidas em dobro~~ corrigido em 2026-12-30: contador e `Like` na mesma transação.
+2. ~~Edições simultâneas do post~~ corrigido em 2026-12-30: conflito responde 409.
+3. ~~Propriedade do sanitizador~~ trocada em 2026-12-30.
 4. Congelar o contrato HTTP e o JSON de `Bloco`.
 5. Zerar o legado congelado: paginação, `Gridify` no Domain, EF no Web, fatias cruzadas, estáticos em testes.
 6. Encapsular as entidades, uma por PR.
