@@ -15,7 +15,7 @@ namespace PensaComigo.Application.Posts;
 /// a classe fechada que o <c>AddValidatorsFromAssembly</c> acha (genérica aberta ele ignora).</remarks>
 public abstract class PostEscritaValidator<T> : AbstractValidator<T> where T : IPostEscrita
 {
-    protected PostEscritaValidator()
+    protected PostEscritaValidator(TimeProvider relogio)
     {
         // O Must deixa passar texto em branco: o NotEmpty já acusa, e a mensagem não se repete.
         RuleFor(c => c.Titulo)
@@ -50,7 +50,7 @@ public abstract class PostEscritaValidator<T> : AbstractValidator<T> where T : I
         // Agendar sem data (ou com data passada) é um post que nunca entra no ar.
         RuleFor(c => c.DataPublicacao)
             .NotNull().WithMessage("Post agendado exige DataPublicacao.")
-            .GreaterThan(_ => DateTime.UtcNow).WithMessage("DataPublicacao do agendamento precisa ser futura.")
+            .GreaterThan(_ => relogio.GetUtcNow().UtcDateTime).WithMessage("DataPublicacao do agendamento precisa ser futura.")
             .When(c => c.Status == StatusPost.Agendado);
 
         // RuleForEach: a mesma regra em cada item da lista, com índice no erro (Conteudo[2]).

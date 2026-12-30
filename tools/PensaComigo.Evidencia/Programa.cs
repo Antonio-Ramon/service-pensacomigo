@@ -21,7 +21,8 @@ public static class Programa
                         new Check("Testes unitários", Variavel("RESULTADO_UNITARIOS"), true, Trx(pastaTrx, "unitarios")),
                         new Check("Testes de integração", Variavel("RESULTADO_INTEGRACAO"), true, Trx(pastaTrx, "integracao")),
                     ],
-                    Variavel("COMMIT")));
+                    Variavel("COMMIT"),
+                    File.ReadAllText("docs/fluxo-do-post.md")));
                 return 0;
 
             default:
