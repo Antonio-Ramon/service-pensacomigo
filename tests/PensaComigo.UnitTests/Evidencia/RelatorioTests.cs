@@ -37,6 +37,24 @@ public class RelatorioTests
     public void Avisa_quando_um_arquivo_de_regra_muda(string arquivo, bool avisa) =>
         Assert.Equal(avisa, Gerar([arquivo]).Contains("Arquivos de regra alterados", StringComparison.Ordinal));
 
+    [Fact]
+    public void Mostra_so_as_transicoes_que_mudaram()
+    {
+        var md = Relatorio.Gerar(
+            Mapa, ["docs/fluxo-do-post.md"], [], "abc123",
+            "```mermaid\nstateDiagram-v2\n    [*] --> A\n    A --> C: Ir\n```",
+            "```mermaid\nstateDiagram-v2\n    [*] --> A\n    A --> B: Ir\n```");
+
+        Assert.Contains("```diff\n- A --> B: Ir\n+ A --> C: Ir\n```", md, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("```mermaid\n    [*] --> A\n```", "Nenhuma transição mudou")]
+    [InlineData("", "Sem diagrama na base para comparar")]
+    public void Diz_quando_nao_ha_o_que_comparar(string antes, string aviso) =>
+        Assert.Contains(aviso, Relatorio.Gerar(
+            Mapa, ["docs/fluxo-do-post.md"], [], "abc123", "```mermaid\n    [*] --> A\n```", antes), StringComparison.Ordinal);
+
     private static string Gerar(string[] arquivos, params Check[] checks) =>
         Relatorio.Gerar(Mapa, arquivos, checks, "abc123", "# Fluxo\n```mermaid\nstateDiagram-v2\n    [*] --> A\n```\nfim");
 

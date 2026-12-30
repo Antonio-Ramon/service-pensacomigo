@@ -14,7 +14,7 @@ public static partial class Relatorio
     private const int MaximoListado = 20;
 
     public static string Gerar(
-        MapaDeFuncionalidades mapa, IReadOnlyCollection<string> arquivos, IEnumerable<Check> checks, string commit, string fluxoDoPost)
+        MapaDeFuncionalidades mapa, IReadOnlyCollection<string> arquivos, IEnumerable<Check> checks, string commit, string fluxoDoPost, string fluxoNaBase = "")
     {
         var md = new StringBuilder();
         var falhas = new List<string>();
@@ -56,6 +56,7 @@ public static partial class Relatorio
         {
             md.Append("\n### Fluxo do post\n\n");
             md.Append("O PR toca este fluxo. Diagrama de `docs/fluxo-do-post.md`; só vale com os testes unitários aprovados, que o comparam com a tabela do código.\n\n");
+            Comparar(md, Transicoes(fluxoNaBase), Transicoes(fluxoDoPost));
             md.Append(Diagrama().Match(fluxoDoPost.ReplaceLineEndings("\n")) is { Success: true } d ? d.Value : "⚠️ Diagrama não encontrado.").Append('\n');
         }
 
@@ -68,6 +69,18 @@ public static partial class Relatorio
 
         return md.ToString();
     }
+
+    private static void Comparar(StringBuilder md, List<string> antes, List<string> depois)
+    {
+        List<string> mudancas = [.. antes.Except(depois).Select(t => $"- {t}"), .. depois.Except(antes).Select(t => $"+ {t}")];
+        if (antes.Count == 0) md.Append("Sem diagrama na base para comparar.\n\n");
+        else if (mudancas.Count == 0) md.Append("Nenhuma transição mudou.\n\n");
+        else md.Append("Transições que mudaram:\n\n```diff\n").AppendJoin('\n', mudancas).Append("\n```\n\n");
+    }
+
+    private static List<string> Transicoes(string documento) =>
+        [.. Diagrama().Match(documento.ReplaceLineEndings("\n")).Value.Split('\n')
+            .Select(l => l.Trim()).Where(l => l.Contains("-->", StringComparison.Ordinal))];
 
     private static bool TocaOFluxoDoPost(string arquivo) => FluxoDoPost.Any(c => arquivo.StartsWith(c, StringComparison.Ordinal));
 

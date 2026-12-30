@@ -16,8 +16,8 @@ public static partial class DescricaoDoPr
         {
             if (!secoes.TryGetValue(titulo, out var texto)) erros.Add($"falta a seção \"## {titulo}\"");
             else if (!texto.Any(char.IsLetterOrDigit)) erros.Add($"a seção \"## {titulo}\" está vazia");
-            else if (titulo == "Fluxo" && !Diagrama().IsMatch(texto) && !NaoSeAplica().IsMatch(texto))
-                erros.Add("\"## Fluxo\" precisa de um diagrama mermaid stateDiagram-v2 ou de \"Não se aplica: <motivo>\"");
+            else if (titulo == "Fluxo" && !Diagrama().IsMatch(texto) && !NaoSeAplica().IsMatch(texto) && !SoOFluxoDoPost().IsMatch(texto))
+                erros.Add("\"## Fluxo\" precisa de \"Fluxo do post: <o que mudou>\", de \"Não se aplica: <motivo>\" ou, para outro fluxo, de um diagrama mermaid stateDiagram-v2");
         }
 
         return erros;
@@ -46,4 +46,7 @@ public static partial class DescricaoDoPr
 
     [GeneratedRegex(@"^Não se aplica:[ \t]*\w.{4,}", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
     private static partial Regex NaoSeAplica();
+
+    [GeneratedRegex(@"^Fluxo do post:[ \t]*\w.{4,}", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
+    private static partial Regex SoOFluxoDoPost();
 }

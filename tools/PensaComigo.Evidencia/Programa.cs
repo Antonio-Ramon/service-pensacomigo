@@ -12,7 +12,7 @@ public static class Programa
                 Console.WriteLine(erros.Count == 0 ? "Descrição do PR completa." : "Corrija a descrição do PR.");
                 return erros.Count == 0 ? 0 : 1;
 
-            case ["relatorio", var pastaTrx, var listaDeArquivos]:
+            case ["relatorio", var pastaTrx, var listaDeArquivos, var fluxoNaBase]:
                 Console.Write(Relatorio.Gerar(
                     new MapaDeFuncionalidades(File.ReadAllText("FEATURE_MAP.md")),
                     File.ReadAllLines(listaDeArquivos),
@@ -23,11 +23,12 @@ public static class Programa
                         new Check("Testes ponta a ponta", Variavel("RESULTADO_E2E"), true, Trx(pastaTrx, "e2e")),
                     ],
                     Variavel("COMMIT"),
-                    File.ReadAllText("docs/fluxo-do-post.md")));
+                    File.ReadAllText("docs/fluxo-do-post.md"),
+                    File.ReadAllText(fluxoNaBase)));
                 return 0;
 
             default:
-                Console.Error.WriteLine("Uso: descricao | relatorio <pasta dos .trx> <arquivo com a lista de alterados>");
+                Console.Error.WriteLine("Uso: descricao | relatorio <pasta dos .trx> <arquivo com a lista de alterados> <diagrama do fluxo na base>");
                 return 2;
         }
     }

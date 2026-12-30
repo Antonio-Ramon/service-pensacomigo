@@ -7,7 +7,8 @@
 ## Fluxo
 
 <!--
-Mudou estado ou regra? Desenhe um bloco mermaid stateDiagram-v2 com os estados que mudam.
+Mudou o fluxo do post? Escreva "Fluxo do post: " e o que mudou. NÃO desenhe: o CI gera o diagrama e o antes e depois.
+Mudou outro fluxo sem diagrama gerado? Desenhe um bloco mermaid stateDiagram-v2.
 Não mudou? Escreva "Não se aplica: " e o motivo.
 -->
 

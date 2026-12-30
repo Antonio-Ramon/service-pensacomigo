@@ -14,6 +14,10 @@ public class DescricaoDoPrTests
     public void Completa_com_motivo_no_fluxo_passa() => Assert.Empty(DescricaoDoPr.Validar(Corpo()));
 
     [Fact]
+    public void Fluxo_do_post_em_texto_passa_porque_o_diagrama_vem_do_relatorio() =>
+        Assert.Empty(DescricaoDoPr.Validar(Corpo(fluxo: "Fluxo do post: publicar vencido não anuncia de novo.")));
+
+    [Fact]
     public void Completa_com_diagrama_passa() => Assert.Empty(DescricaoDoPr.Validar(Corpo(fluxo: Diagrama)));
 
     [Fact]
@@ -35,6 +39,7 @@ public class DescricaoDoPrTests
         Assert.Equal(["a seção \"## Não verificado\" está vazia"], DescricaoDoPr.Validar(Corpo(naoVerificado: texto)));
 
     [Theory]
+    [InlineData("Fluxo do post: ")]
     [InlineData("Mudei o fluxo de moderação.")]
     [InlineData("Não se aplica")]
     [InlineData("Não se aplica: ")]
