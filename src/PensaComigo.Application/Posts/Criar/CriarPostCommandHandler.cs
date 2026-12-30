@@ -50,7 +50,7 @@ public class CriarPostCommandHandler(
             // Publicar direto na criação já carimba a data que o feed ordena;
             // agendado usa a data escolhida (o validator garante que é futura).
             DataPublicacao = FluxoDoPost.DataAposSalvar(
-                transicao.Evento, atual: null, cmd.DataPublicacao, relogio.GetUtcNow().UtcDateTime),
+                transicao.Evento, atual: null, primeira: null, cmd.DataPublicacao, relogio.GetUtcNow().UtcDateTime),
         };
 
         await posts.AdicionarAsync(post, ct);

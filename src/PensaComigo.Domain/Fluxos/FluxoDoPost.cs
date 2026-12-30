@@ -82,9 +82,9 @@ public static class FluxoDoPost
         _ => throw new ArgumentOutOfRangeException(nameof(pedido), pedido, "Status inválido."),
     };
 
-    public static EventoPost AoEditar(EstadoPost de, StatusPost pedido, DateTime? atual, DateTime? escolhida) =>
+    public static EventoPost AoEditar(EstadoPost de, StatusPost pedido, DateTime? exibida, DateTime? escolhida) =>
         de == EstadoPost.AgendadoVencido && pedido == StatusPost.Agendado
-            && (escolhida is null || (escolhida - atual)?.Duration() < TimeSpan.FromSeconds(1))
+            && (escolhida is null || (escolhida - exibida)?.Duration() < TimeSpan.FromSeconds(1))
                 ? EventoPost.ManterAgendamento
                 : AoSalvarComo(pedido);
 
@@ -96,13 +96,19 @@ public static class FluxoDoPost
     };
 
     /// <summary>
-    /// Publicar congela a data na PRIMEIRA publicação: republicar não reposiciona o post no feed.
-    /// Publicar um agendado ainda futuro carimba agora (a data agendada nunca chegou a valer).
+    /// Publicar congela a data na PRIMEIRA publicação: republicar ou reagendar não reposiciona o post no feed.
     /// </summary>
-    public static DateTime? DataAposSalvar(EventoPost evento, DateTime? atual, DateTime? escolhida, DateTime agora) => evento switch
+    public static DateTime? DataAposSalvar(EventoPost evento, DateTime? atual, DateTime? primeira, DateTime? escolhida, DateTime agora) => evento switch
     {
-        EventoPost.Publicar when atual is null || atual > agora => agora,
+        EventoPost.SalvarRascunho => primeira,
+        EventoPost.Publicar => primeira ?? agora,
         EventoPost.Agendar => escolhida,
         _ => atual,
     };
+
+    public static DateTime? PrimeiraPublicacao(EstadoPost de, DateTime? data, DateTime agora) =>
+        de != EstadoPost.Agendado && data <= agora ? data : null;
+
+    public static DateTime? DataExibida(StatusPost status, DateTime? data, DateTime? primeira, DateTime agora) =>
+        status == StatusPost.Agendado && data <= agora ? primeira ?? data : data;
 }

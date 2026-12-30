@@ -29,6 +29,7 @@ public class PostConfiguration : IEntityTypeConfiguration<Post>
         builder.Property(p => p.Status).HasColumnName("status").HasDefaultValue(Domain.Enums.StatusPost.Rascunho);
         builder.Property(p => p.DataPublicacao).HasColumnName("data_publicacao");
         builder.Property(p => p.DataCriacao).HasColumnName("data_criacao").HasDefaultValueSql("now()");
+        builder.Property(p => p.DataPrimeiraPublicacao).HasColumnName("data_primeira_publicacao");
         builder.Property(p => p.DataAtualizacao).HasColumnName("data_atualizacao").HasDefaultValueSql("now()").IsConcurrencyToken();
 
         builder.HasIndex(p => p.Slug).IsUnique();

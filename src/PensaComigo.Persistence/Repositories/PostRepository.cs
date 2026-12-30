@@ -32,7 +32,7 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
         .AddMap("mood", p => p.Moods.Select(m => m), v => Enum.Parse<Domain.Enums.Mood>(v, true))
         .AddMap("etapa", p => (int?)p.Etapa!.Numero)
         .AddMap("dataCriacao", p => p.DataCriacao)
-        .AddMap("dataPublicacao", p => p.DataPublicacao)
+        .AddMap("dataPublicacao", p => p.DataPrimeiraPublicacao ?? p.DataPublicacao)
         .AddMap("status", p => p.Status, v => Enum.Parse<Domain.Enums.StatusPost>(v, true));
 
     public async Task<Pagina<Post>> ListarAsync(IGridifyQuery consulta, Guid? leitorId = null, CancellationToken ct = default)
@@ -66,6 +66,7 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
             p.DataCriacao,
             p.Status,
             p.DataPublicacao,
+            p.DataPrimeiraPublicacao,
             p.Moods,
             p.Etapa,
             Autor = new { p.Autor.Id, p.Autor.Nome, p.Autor.ImagemUrl },
@@ -84,7 +85,7 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
             QtdVisualizacoes = l.QtdVisualizacoes,
             DataCriacao = l.DataCriacao,
             Status = l.Status,
-            DataPublicacao = l.DataPublicacao,
+            DataPublicacao = FluxoDoPost.DataExibida(l.Status, l.DataPublicacao, l.DataPrimeiraPublicacao, agora),
             Moods = l.Moods,
             Etapa = l.Etapa,
             Autor = new Usuario { Id = l.Autor.Id, Nome = l.Autor.Nome, ImagemUrl = l.Autor.ImagemUrl },

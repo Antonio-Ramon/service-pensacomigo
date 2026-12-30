@@ -32,7 +32,8 @@ public class EditarPostCommandHandler(
 
         var agora = relogio.GetUtcNow().UtcDateTime;
         var de = FluxoDoPost.EstadoDe(post, agora);
-        var transicao = FluxoDoPost.Transitar(de, FluxoDoPost.AoEditar(de, cmd.Status, post.DataPublicacao, cmd.DataPublicacao));
+        var transicao = FluxoDoPost.Transitar(de, FluxoDoPost.AoEditar(de, cmd.Status,
+            FluxoDoPost.DataExibida(post.Status, post.DataPublicacao, post.DataPrimeiraPublicacao, agora), cmd.DataPublicacao));
         if (transicao.Evento == EventoPost.Agendar && !(cmd.DataPublicacao > agora))
             throw new ValidationException([new ValidationFailure(nameof(cmd.DataPublicacao), cmd.DataPublicacao is null
                 ? "Post agendado exige DataPublicacao."
@@ -52,7 +53,9 @@ public class EditarPostCommandHandler(
         post.DataAtualizacao = agora;
 
         post.Status = FluxoDoPost.StatusDe(transicao.Para!.Value);
-        post.DataPublicacao = FluxoDoPost.DataAposSalvar(transicao.Evento, post.DataPublicacao, cmd.DataPublicacao, agora);
+        post.RegistrarPrimeiraPublicacao(FluxoDoPost.PrimeiraPublicacao(de, post.DataPublicacao, agora));
+        post.DataPublicacao = FluxoDoPost.DataAposSalvar(
+            transicao.Evento, post.DataPublicacao, post.DataPrimeiraPublicacao, cmd.DataPublicacao, agora);
 
         post.Tags = vinculadas;
 

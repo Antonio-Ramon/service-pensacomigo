@@ -82,6 +82,7 @@ public class FluxoDoPostPropriedadesTests
             repo = new PostRepositorioFake(post: post);
 
             var status = pedido;
+            DateTime? primeira = null;
             var data = Antigo.DataAoCriar(pedido, escolhida, relogio.Agora);
             Igual(post, status, data, fila, pedido == StatusPost.Publicado ? [new PostPublicado(post.Id, post.Slug)] : []);
             await ConferirAbertura(repo, relogio, status, data);
@@ -92,6 +93,9 @@ public class FluxoDoPostPropriedadesTests
                 await ConferirAbertura(repo, relogio, status, data);
 
                 escolhida = Data(relogio, dist);
+                if (status != StatusPost.Agendado || Antigo.NoAr(status, data, relogio.Agora))
+                    primeira ??= data <= relogio.Agora ? data : null;
+
                 var vencido = status == StatusPost.Agendado && Antigo.NoAr(status, data, relogio.Agora);
                 var manter = vencido && novo == StatusPost.Agendado;
                 var editar = () => new EditarPostCommandHandler(repo, tags, null!, fila, relogio).Handle(
@@ -108,7 +112,12 @@ public class FluxoDoPostPropriedadesTests
                 var anuncio = manter ? [] : vencido
                     ? AnuncioDeAgendadoVencido(novo, post)
                     : Antigo.AnuncioAoEditar(status, novo, post);
-                data = manter ? data : Antigo.DataAoEditar(novo, data, escolhida, relogio.Agora);
+                data = manter ? data : novo switch
+                {
+                    StatusPost.Rascunho => primeira,
+                    StatusPost.Publicado => primeira ?? relogio.Agora,
+                    _ => Antigo.DataAoEditar(novo, data, escolhida, relogio.Agora),
+                };
                 status = novo;
                 Igual(post, status, data, fila, anuncio);
                 Assert.Equal(relogio.Agora, post.DataAtualizacao);

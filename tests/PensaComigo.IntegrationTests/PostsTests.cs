@@ -336,6 +336,57 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         Assert.Equal(leitura, (await factory.CreateClient().GetAsync($"/api/v1/posts/{post.Slug}")).StatusCode);
     }
 
+    [Fact]
+    public async Task Reagendar_um_publicado_preserva_a_data_da_primeira_publicacao()
+    {
+        var autor = await ClienteAutenticadoAsync();
+        var post = await CriarPostAsync(autor, $"Reagendado {Guid.NewGuid():N}");
+        var primeira = (await ObterAsync(autor, post.Id)).DataPublicacao;
+
+        var futura = DateTime.UtcNow.AddDays(1);
+        await SalvarAsync(autor, post.Id, status: 2, futura);
+        Assert.Equal(futura, (await ObterAsync(autor, post.Id)).DataPublicacao!.Value, TimeSpan.FromSeconds(1));
+
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.Where(p => p.Id == post.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.DataPublicacao, DateTime.UtcNow.AddSeconds(-1)));
+
+        Assert.Equal(primeira, (await ObterAsync(autor, post.Id)).DataPublicacao);
+        var publico = await factory.CreateClient().GetFromJsonAsync<PostDetalheResponse>($"/api/v1/posts/{post.Slug}");
+        Assert.Equal(primeira, publico!.DataPublicacao);
+        var feed = await factory.CreateClient().GetFromJsonAsync<Pagina<PostResumoResponse>>($"/api/v1/posts?filter=slug={post.Slug}");
+        Assert.Equal(primeira, Assert.Single(feed!.Items).DataPublicacao);
+
+        await SalvarAsync(autor, post.Id, status: 1, null);
+        Assert.Equal(primeira, (await ObterAsync(autor, post.Id)).DataPublicacao);
+    }
+
+    [Fact]
+    public async Task Agendamento_desistido_nao_deixa_data_no_rascunho()
+    {
+        var autor = await ClienteAutenticadoAsync();
+        var post = await CriarPostAsync(autor, $"Desistido {Guid.NewGuid():N}", status: 0);
+        await SalvarAsync(autor, post.Id, status: 2, DateTime.UtcNow.AddDays(1));
+
+        await SalvarAsync(autor, post.Id, status: 0, null);
+
+        Assert.Null((await ObterAsync(autor, post.Id)).DataPublicacao);
+    }
+
+    private static async Task<PostDetalheResponse> ObterAsync(HttpClient autor, Guid id) =>
+        (await autor.GetFromJsonAsync<PostDetalheResponse>($"/api/v1/posts/id/{id}"))!;
+
+    private static async Task SalvarAsync(HttpClient autor, Guid id, int status, DateTime? data) =>
+        (await autor.PutAsJsonAsync($"/api/v1/posts/{id}", new
+        {
+            titulo = "Editado",
+            imagemCapa = "posts/capa.webp",
+            tagIds = Array.Empty<Guid>(),
+            conteudo = new object[] { new { tipo = TipoBloco.Texto, ordem = 1, html = Texto(10) } },
+            status,
+            dataPublicacao = data,
+        })).EnsureSuccessStatusCode();
+
     private static string Texto(int palavras) =>
         "<p>" + string.Join(" ", Enumerable.Repeat("palavra", palavras)) + "</p>";
 

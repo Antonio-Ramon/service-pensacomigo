@@ -1,11 +1,12 @@
 using MediatR;
 using PensaComigo.Application.Tags;
 using PensaComigo.Domain.Exceptions;
+using PensaComigo.Domain.Fluxos;
 using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Posts.Obter;
 
-public class ObterPostQueryHandler(IPostRepository posts)
+public class ObterPostQueryHandler(IPostRepository posts, TimeProvider relogio)
     : IRequestHandler<ObterPostQuery, PostDetalheResponse>
 {
     public async Task<PostDetalheResponse> Handle(ObterPostQuery q, CancellationToken ct)
@@ -24,7 +25,7 @@ public class ObterPostQueryHandler(IPostRepository posts)
             new AutorResponse(post.Autor.Id, post.Autor.Nome, post.Autor.ImagemUrl, post.Autor.Bio),
             post.Tags.Select(t => new TagResponse(t.Id, t.Nome, t.Slug)).ToList(),
             post.Status,
-            post.DataPublicacao,
+            FluxoDoPost.DataExibida(post.Status, post.DataPublicacao, post.DataPrimeiraPublicacao, relogio.GetUtcNow().UtcDateTime),
             post.Moods,
             post.Etapa is null ? null : Etapas.EtapaResponse.De(post.Etapa));
     }

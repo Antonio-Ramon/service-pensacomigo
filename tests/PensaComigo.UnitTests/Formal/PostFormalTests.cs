@@ -46,12 +46,14 @@ public class PostFormalTests
             "[Rascunho sem data] agendar + publicar: feed avisado de publicado, termina fora do ar",
             "[Rascunho com data passada] agendar + publicar: termina Publicado com data futura",
             "[Rascunho com data passada] agendar + publicar: feed avisado de publicado, termina fora do ar",
+            "[Rascunho com data futura] rascunho + agendar: termina Agendado sem data",
+            "[Rascunho com data futura] rascunho + publicar: termina Publicado sem data",
             "[Rascunho com data futura] agendar + publicar: feed avisado de publicado, termina fora do ar",
             "[Rascunho com data futura] agendar + publicar: termina Publicado com data futura",
             "[Agendado com data passada] rascunho + publicar: feed avisado de removido, termina publicado",
             "[Agendado com data passada] agendar + publicar: termina Publicado com data futura",
             "[Agendado com data futura] rascunho + publicar: feed avisado de publicado, termina fora do ar",
-            "[Agendado com data futura] rascunho + publicar: feed avisado de removido, termina publicado",
+            "[Agendado com data futura] rascunho + publicar: termina Publicado sem data",
             "[Agendado com data futura] agendar + publicar: termina Publicado com data futura",
         ], Achados(comVersao: false));
 
