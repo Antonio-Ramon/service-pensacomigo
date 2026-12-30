@@ -14,7 +14,7 @@ dotnet test tests/PensaComigo.IntegrationTests --filter "FullyQualifiedName~Cont
 | Handlers de curtir, descurtir, editar e deletar | código de produção |
 | `UnitOfWorkBehavior` e a tabela `FluxoDoPost` | código de produção |
 | Banco: índice único, `UPDATE` atômico, trava de linha, colunas que o EF grava | **modelo**, nos testes. Os repositórios de `Persistence` não rodam |
-| Relógio e validadores | relógio falso; validador não roda |
+| Relógio e validadores | relógio falso; validador não roda. A exigência de data futura ao editar está no handler, então essa roda |
 
 ## Resultado
 
@@ -33,6 +33,7 @@ A variante sem correção fica nos testes: ela prova que o verificador ainda enx
 - **Que o Postgres é como o modelo.** Só os três casos acima foram conferidos no banco real. A espera pela trava, de que o candidato das curtidas depende, vem da [documentação](https://www.postgresql.org/docs/16/transaction-iso.html) (READ COMMITTED).
 - **O feed quando um agendado entra no ar pelo relógio.** Nenhum aviso sai nessa hora, e o modelo não cobra o feed nas rodadas em que isso acontece.
 - **Mais pedidos do que os explorados.** Curtidas: 2 pedidos sem transação, 3 com ela, 2 visitantes. Post: 2 pedidos do autor mais o relógio. Mais pedidos **simultâneos** do que isso é extrapolação. Rodadas uma depois da outra só estão cobertas no post com o token: nele, todo começo válido termina num começo válido.
+- **A data da primeira publicação.** O modelo não guarda `data_primeira_publicacao`: todo pedido a lê vazia. E o pedido de agendar escolhe uma data que o relógio do modelo nunca alcança.
 - **A ordem de entrega dos avisos.** O modelo avisa junto do commit. Na API o aviso sai depois, e dois avisos podem chegar trocados. O token de concorrência não resolve isso.
 - **Curtir ou descurtir enquanto o post é deletado**, queda do processo ou da conexão no meio, e os outros campos do post (título, blocos, tags).
 

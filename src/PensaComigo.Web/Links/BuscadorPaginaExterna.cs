@@ -23,12 +23,21 @@ public class BuscadorPaginaExterna(IHttpClientFactory clientes) : IBuscadorPagin
         {
             return await SeguirAsync(url, ct);
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException
-            || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+        catch (HttpRequestException)
         {
-            throw new RegraDeNegocioException("A página do link não respondeu.");
+            throw SemResposta();
+        }
+        catch (IOException)
+        {
+            throw SemResposta();
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw SemResposta();
         }
     }
+
+    private static RegraDeNegocioException SemResposta() => new("A página do link não respondeu.");
 
     private async Task<string> SeguirAsync(string url, CancellationToken ct)
     {
