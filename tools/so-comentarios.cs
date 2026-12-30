@@ -1,6 +1,4 @@
 #:package Microsoft.CodeAnalysis.CSharp@5.0.0
-// Prova que uma mudança em .cs só tocou comentários: compara os tokens do Roslyn entre um commit e o disco.
-// Uso, na raiz do repo: dotnet run tools/so-comentarios.cs -- <commit> [--listar]
 
 using System.Diagnostics;
 using System.Text;
@@ -20,7 +18,6 @@ var depois = Arquivos(["ls-files", "-z", "--cached", "--others", "--exclude-stan
 var falhas = 0;
 var (linhasAntes, linhasDepois, mudados) = (0, 0, 0);
 
-// O diff não mostra arquivo sem `git add`, e um Directory.Build.props novo já muda o build.
 var alterados = Nomes(["diff", "--name-only", "--no-renames", "-z", commit, "--", .. pastas])
     .Union(Nomes(["ls-files", "-z", "--others", "--exclude-standard", "--", .. pastas]));
 foreach (var arquivo in alterados.Where(a => !EhCSharp(a)))
@@ -63,7 +60,6 @@ void Reprovar(string arquivo, string motivo)
     Console.Error.WriteLine($"REPROVADO {arquivo}: {motivo}");
 }
 
-// Diretivas (#if, #pragma) e texto desligado por #if não são tokens, mas mudam o que compila.
 static List<(int Tipo, string Texto)> Codigo(SyntaxTree arvore) =>
     [.. arvore.GetRoot().DescendantTokens().SelectMany(t =>
         Compilaveis(t.LeadingTrivia).Append((t.RawKind, t.Text)).Concat(Compilaveis(t.TrailingTrivia)))];

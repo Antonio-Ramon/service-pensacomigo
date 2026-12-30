@@ -11,7 +11,6 @@ using PensaComigo.Evidencia;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>Mantém o FEATURE_MAP.md verdadeiro: rotas, acesso, pastas e testes citados existem.</summary>
 public partial class MapaDeFuncionalidadesTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     private static readonly string Raiz = AcharRaiz();
@@ -75,7 +74,6 @@ public partial class MapaDeFuncionalidadesTests(PensaComigoApiFactory factory) :
             .SelectMany(e =>
             {
                 var caminho = "/" + e.RoutePattern.RawText!.Trim('/');
-                // O hub publica também o /negotiate; para quem lê o mapa é uma coisa só.
                 if (e.Metadata.GetMetadata<HubMetadata>() is not null)
                     return [new Rota("", "HUB", caminho.Replace("/negotiate", ""), AcessoDe(e))];
 
@@ -85,7 +83,6 @@ public partial class MapaDeFuncionalidadesTests(PensaComigoApiFactory factory) :
 
     private static string AcessoDe(RouteEndpoint endpoint)
     {
-        // Mesma precedência do ASP.NET Core: AllowAnonymous vence qualquer Authorize.
         if (endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null) return "público";
 
         var exigencias = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>();

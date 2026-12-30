@@ -11,17 +11,12 @@ using Xunit.Abstractions;
 
 namespace PensaComigo.E2ETests;
 
-/// <summary>
-/// Jornadas inteiras por HTTP e WebSocket, sem olhar o banco: o que um passo grava, outro cliente lê.
-/// Regra de uma requisição só fica nos testes de integração.
-/// </summary>
 public class JornadasTests(ApiReal api, ITestOutputHelper saida) : IClassFixture<ApiReal>, IAsyncLifetime
 {
     private static readonly TimeSpan Prazo = TimeSpan.FromSeconds(10);
 
     public Task InitializeAsync() => Task.CompletedTask;
 
-    // Vale para todo teste: a API não pode ter procurado destino externo sem cadastro.
     public Task DisposeAsync()
     {
         saida.WriteLine(api.Log);

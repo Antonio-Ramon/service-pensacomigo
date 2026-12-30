@@ -4,11 +4,6 @@ using PensaComigo.Shared.Erros;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>
-/// O contrato de ERRO é público como qualquer endpoint: o front depende do formato.
-/// Estes testes olham o CORPO, não só o status — foi exatamente aí que dois bugs se
-/// esconderam (resposta sobrescrita pelo ProblemDetails genérico, e detail genérico).
-/// </summary>
 public class ErrosTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     [Fact]
@@ -32,11 +27,9 @@ public class ErrosTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         Assert.Equal(HttpStatusCode.UnprocessableEntity, resp.StatusCode);
         var erro = await LerAsync(resp);
 
-        // Key = nome do campo no MESMO camelCase que o cliente enviou.
         var falha = Assert.Single(erro.Notifications);
         Assert.Equal("idToken", falha.Key);
         Assert.Equal("O token do Google é obrigatório.", falha.Message);
-        // Message repete as mensagens: é a frase que o front joga no toast.
         Assert.Contains("token do Google", erro.Message);
     }
 
@@ -56,7 +49,6 @@ public class ErrosTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
     [Fact]
     public async Task Erro_de_cliente_nao_vaza_stack_trace()
     {
-        // A factory roda em Development; mesmo assim 4xx não carrega `debug`.
         var resp = await factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { });
 
         Assert.Null((await LerAsync(resp)).Debug);

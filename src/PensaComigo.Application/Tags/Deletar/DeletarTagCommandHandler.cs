@@ -4,8 +4,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Tags.Deletar;
 
-/// <summary>Tag vinculada a post não sai (issue #32): bloqueia com 422 informando a
-/// contagem, em vez de desvincular em cascata por baixo dos panos.</summary>
 public class DeletarTagCommandHandler(ITagRepository tags)
     : IRequestHandler<DeletarTagCommand, Unit>
 {

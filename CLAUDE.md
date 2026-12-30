@@ -33,6 +33,7 @@ Stack: **.NET 10**, EF Core 10 + Npgsql (PostgreSQL), MediatR 14, FluentValidati
 - Mudou estado, data ou anúncio do post? Edite a tabela em `FluxoDoPost.cs` e gere o diagrama de novo (comando em `docs/fluxo-do-post.md`). Handler não decide transição.
 - Mexeu no caminho de curtir, descurtir, editar ou deletar post? `tests/PensaComigo.UnitTests/Formal` roda os handlers em todas as ordens possíveis. Leia `docs/verificacao-formal.md` antes de mudar a lista de corridas conhecidas: ela encolhe com correção, não cresce.
 - As HARD RULES estão em `docs/regras-hard.md`. Não aumente lista de exceção em teste de arquitetura sem o dono pedir.
+- Nenhum comentário novo em `.cs`; o porquê vai no commit ou no PR. `ComentariosTests` cobra, e a lista dele só diminui.
 - Se um check falhar, conserte a causa. Não enfraqueça o check nem o teste.
 - Em conflito entre uma skill e a convenção deste repo, a convenção vence. Aponte a divergência.
 

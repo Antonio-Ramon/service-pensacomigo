@@ -5,8 +5,6 @@ using System.Xml.Linq;
 
 namespace PensaComigo.Evidencia;
 
-/// <param name="Conclusao">Resultado do job no GitHub Actions: success, failure, cancelled ou skipped.</param>
-/// <param name="Trx">Conteúdo do arquivo TRX; null quando o job não roda testes ou não chegou a gerá-lo.</param>
 public sealed record Check(string Nome, string Conclusao, bool RodaTestes = false, string? Trx = null);
 
 public static partial class Relatorio
@@ -60,11 +58,9 @@ public static partial class Relatorio
             md.Append(Diagrama().Match(fluxoDoPost.ReplaceLineEndings("\n")) is { Success: true } d ? d.Value : "⚠️ Diagrama não encontrado.").Append('\n');
         }
 
-        // Persistência, Program.cs e afins não pertencem a uma funcionalidade só.
         Listar(md, "Código compartilhado: pode afetar qualquer funcionalidade",
             [.. arquivos.Where(a => a.StartsWith("src/", StringComparison.Ordinal) && !mapa.TemDono(a))]);
 
-        // Sem check obrigatório, ver a mudança é a defesa contra aumentar uma lista congelada.
         Listar(md, "⚠️ Arquivos de regra alterados: confira se nenhuma trava foi afrouxada", [.. arquivos.Where(DefineRegra)]);
 
         return md.ToString();
@@ -84,7 +80,6 @@ public static partial class Relatorio
 
     private static bool TocaOFluxoDoPost(string arquivo) => FluxoDoPost.Any(c => arquivo.StartsWith(c, StringComparison.Ordinal));
 
-    /// <summary>Quem declara, executa ou consulta o estado do post. Pasta termina em barra.</summary>
     public static readonly IReadOnlyList<string> FluxoDoPost =
     [
         "docs/fluxo-do-post.md",
@@ -112,7 +107,6 @@ public static partial class Relatorio
         if (itens.Count > MaximoListado) md.Append(CultureInfo.InvariantCulture, $"- e mais {itens.Count - MaximoListado}\n");
     }
 
-    /// <summary>Nome de teste e de arquivo vêm do PR: não podem fechar o trecho de código nem quebrar a linha.</summary>
     private static string Limpar(string texto) =>
         texto.Replace('`', '\'').ReplaceLineEndings(" ");
 

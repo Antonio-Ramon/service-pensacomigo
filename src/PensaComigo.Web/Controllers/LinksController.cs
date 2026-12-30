@@ -6,7 +6,6 @@ using PensaComigo.Application.Links.Preview;
 
 namespace PensaComigo.Web.Controllers;
 
-/// <summary>Ferramenta do editor, não rota pública — daí o [Authorize].</summary>
 [ApiController]
 [Authorize]
 [Route("api/v1/[controller]")]

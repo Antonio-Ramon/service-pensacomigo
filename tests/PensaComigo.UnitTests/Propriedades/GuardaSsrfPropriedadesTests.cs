@@ -7,7 +7,6 @@ namespace PensaComigo.UnitTests.Propriedades;
 
 public class GuardaSsrfPropriedadesTests
 {
-    // Faixas dos registros IANA "special-purpose", mais multicast (224/4) e reservada (240/4).
     private static readonly IPNetwork[] InternasV4 =
     [
         .. new[]
@@ -47,7 +46,6 @@ public class GuardaSsrfPropriedadesTests
 
     private static readonly Gen<IPAddress> InternoV4 = Gen.OneOf([.. InternasV4.Select(Dentro)]);
 
-    // O IP logo antes e o logo depois de cada faixa: sorteio puro quase nunca cai na borda.
     private static readonly IPAddress[] VizinhosV4 =
     [
         .. InternasV4.SelectMany(rede =>

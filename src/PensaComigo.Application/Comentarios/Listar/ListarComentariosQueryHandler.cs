@@ -10,7 +10,6 @@ public class ListarComentariosQueryHandler(IComentarioRepository comentarios, IP
     public async Task<Pagina<ComentarioListaResponse>> Handle(ListarComentariosQuery q, CancellationToken ct)
     {
         var pagina = await comentarios.ListarAsync(q.PostId, q.Consulta, q.IncluirOcultos, ct);
-        // Só o id do dono, não o post inteiro: carregar a entidade traria o `conteudo` jsonb junto.
         var autorDoPost = await posts.ObterAutorIdAsync(q.PostId, ct);
 
         return new Pagina<ComentarioListaResponse>(
@@ -24,7 +23,6 @@ public class ListarComentariosQueryHandler(IComentarioRepository comentarios, IP
             pagina.TotalItems);
     }
 
-    // Anônimo (usuário null) nunca é o autor, mesmo que o post não tenha dono conhecido.
     private static bool EhAutor(Guid? usuarioId, Guid? autorDoPost) =>
         usuarioId is not null && usuarioId == autorDoPost;
 }

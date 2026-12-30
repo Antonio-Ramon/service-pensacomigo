@@ -3,10 +3,6 @@ using static PensaComigo.UnitTests.Arquitetura.Codigo;
 
 namespace PensaComigo.UnitTests.Arquitetura;
 
-/// <summary>
-/// Regras de docs/regras-hard.md que nenhum analisador cobre. Busca por texto: pega descuido,
-/// não é prova. O id de cada regra é o do documento.
-/// </summary>
 public partial class RegrasDeCodigoTests
 {
     private static readonly string[] Pastas = ["src", "tests", "tools"];
@@ -43,7 +39,7 @@ public partial class RegrasDeCodigoTests
     [Fact]
     public void Teste_nao_engole_excecao() =>
         Conferir("test-R29: não engula exceção em teste", Contar("tests", @"\bcatch\b", ForaDasRegras),
-            "tests/PensaComigo.UnitTests/Propriedades/LimiteDeComentariosPropriedadesTests.cs: 1"); // conta as recusas
+            "tests/PensaComigo.UnitTests/Propriedades/LimiteDeComentariosPropriedadesTests.cs: 1");
 
     [Fact]
     public void Codigo_novo_nao_le_o_relogio_do_ambiente() =>

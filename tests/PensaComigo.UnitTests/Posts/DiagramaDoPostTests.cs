@@ -4,7 +4,6 @@ using PensaComigo.UnitTests.Arquitetura;
 
 namespace PensaComigo.UnitTests.Posts;
 
-/// <summary>O diagrama de docs/fluxo-do-post.md sai da tabela. Editar à mão reprova.</summary>
 public partial class DiagramaDoPostTests
 {
     private const string Comando = "ATUALIZAR_DIAGRAMA=1 dotnet test tests/PensaComigo.UnitTests --filter DiagramaDoPost";
@@ -22,7 +21,6 @@ public partial class DiagramaDoPostTests
             $"docs/fluxo-do-post.md não bate com FluxoDoPost.Transicoes. Gere de novo:\n  {Comando}\nEsperado:\n{Gerar()}");
     }
 
-    /// <summary>O Mermaid aceita nome reservado sem avisar e desenha outro grafo.</summary>
     [Fact]
     public void Nenhum_estado_tem_nome_que_o_mermaid_interpreta() =>
         Assert.All(Enum.GetNames<EstadoPost>(), nome =>

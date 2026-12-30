@@ -16,7 +16,6 @@ public class UsuariosTests(PensaComigoApiFactory factory) : IClassFixture<PensaC
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>();
         var jwt = scope.ServiceProvider.GetRequiredService<IJwtTokenGenerator>();
-        // Dois usuários do seed: um endpoint que devolvesse sempre o primeiro reprovaria.
         var usuarios = await db.Usuarios.Take(2).ToListAsync();
         Assert.Equal(2, usuarios.Count);
 

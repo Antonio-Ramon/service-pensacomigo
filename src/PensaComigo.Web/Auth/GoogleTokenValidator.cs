@@ -4,11 +4,6 @@ using PensaComigo.Domain.Exceptions;
 
 namespace PensaComigo.Web.Auth;
 
-/// <summary>
-/// A lib do Google confere a assinatura do idToken
-/// contra as chaves públicas do Google e valida que o <c>aud</c> é o nosso ClientId.
-/// A Application nunca vê esta lib — é por isso que o seam existe.
-/// </summary>
 public class GoogleTokenValidator(IConfiguration config) : IGoogleTokenValidator
 {
     public async Task<GoogleUserInfo> ValidarAsync(string idToken, CancellationToken ct = default)

@@ -11,8 +11,6 @@ public class DescurtirPostCommandHandler(IPostRepository posts, ILikeRepository 
     {
         var like = await likes.ObterAsync(cmd.PostId, cmd.Visitante, ct);
 
-        // Não curtia (ou o post nem existe): o estado que o cliente pediu já vale. 204, sem 404 —
-        // um DELETE repetido pela rede não pode virar erro.
         if (like is null)
             return Unit.Value;
 

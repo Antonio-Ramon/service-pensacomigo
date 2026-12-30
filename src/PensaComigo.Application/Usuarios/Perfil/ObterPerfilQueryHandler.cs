@@ -4,10 +4,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Usuarios.Perfil;
 
-/// <summary>
-/// O JWT já provou QUEM é; aqui buscamos os dados
-/// frescos (nome/foto) que não cabem no token.
-/// </summary>
 public class ObterPerfilQueryHandler(IUsuarioRepository usuarios)
     : IRequestHandler<ObterPerfilQuery, PerfilResponse>
 {

@@ -28,6 +28,7 @@ Clean Architecture, CQRS com MediatR, uma pasta por caso de uso. Teste: `Arquite
 | Escrita direta de contador não ganha novos usos | curtir, descurtir, abrir post |
 | Entidade não ganha `set` público | 57 propriedades |
 | Nenhum diagnóstico suprimido | nenhum |
+| Nenhum comentário novo em `.cs` de `src`, `tests` e `tools` (`ComentariosTests`, conta pelo Roslyn) | 6 linhas em 4 arquivos, de segurança e perda de dado; `Migrations` fora |
 
 **Alvo, ainda não é o estado:** entidades que só mudam por método próprio. O `CLAUDE.md` descreve o atual (POCO).
 

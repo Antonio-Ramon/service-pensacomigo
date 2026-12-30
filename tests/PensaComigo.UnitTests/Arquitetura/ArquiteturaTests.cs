@@ -3,17 +3,13 @@ using static PensaComigo.UnitTests.Arquitetura.Codigo;
 
 namespace PensaComigo.UnitTests.Arquitetura;
 
-/// <summary>
-/// A arquitetura como regra. Cada lista passada a <c>Conferir</c> é legado congelado: só diminui.
-/// Aumentar uma lista é mudar a arquitetura e precisa da decisão do dono.
-/// </summary>
 public partial class ArquiteturaTests
 {
     [Theory]
     [InlineData("Domain", "")]
     [InlineData("Application", "Domain")]
-    [InlineData("Persistence", "Application Domain")] // Application sem uso: dívida
-    [InlineData("Shared", "Application Domain")]      // idem, as duas
+    [InlineData("Persistence", "Application Domain")]
+    [InlineData("Shared", "Application Domain")]
     [InlineData("Web", "Application Persistence Shared")]
     public void Projeto_so_referencia_as_camadas_permitidas(string camada, string permitidas)
     {
@@ -24,7 +20,7 @@ public partial class ArquiteturaTests
     }
 
     [Theory]
-    [InlineData("Domain", "Gridify")] // dívida: Domain não deve ter pacote
+    [InlineData("Domain", "Gridify")]
     [InlineData("Application", "FluentValidation FluentValidation.DependencyInjectionExtensions Gridify HtmlSanitizer MediatR Microsoft.Extensions.Caching.Memory Microsoft.Extensions.Logging.Abstractions")]
     [InlineData("Shared", "")]
     public void Camada_interna_so_usa_os_pacotes_listados(string camada, string permitidos) =>
@@ -64,7 +60,6 @@ public partial class ArquiteturaTests
     [Fact]
     public void Fatia_nao_importa_outra_fatia()
     {
-        // O que é de todas. Pasta nova aqui é decisão de arquitetura.
         string[] compartilhadas = ["Behaviors", "Common", "Messaging", "Storage"];
 
         var cruzadas = Fontes("src/PensaComigo.Application")
@@ -97,9 +92,9 @@ public partial class ArquiteturaTests
     public void So_os_pontos_listados_gravam_no_banco() =>
         Conferir("Quem grava é o UnitOfWorkBehavior. Escrita direta fura a transação.",
             Contar("src", EscritaDireta),
-            "src/PensaComigo.Application/Behaviors/UnitOfWorkBehavior.cs: 1", // o ponto oficial
-            "src/PensaComigo.Domain/Repositories/IUnitOfWork.cs: 1",          // a assinatura
-            "src/PensaComigo.Persistence/PensaComigoDbContext.cs: 2",         // a implementação
+            "src/PensaComigo.Application/Behaviors/UnitOfWorkBehavior.cs: 1",
+            "src/PensaComigo.Domain/Repositories/IUnitOfWork.cs: 1",
+            "src/PensaComigo.Persistence/PensaComigoDbContext.cs: 2",
             "src/PensaComigo.Persistence/Repositories/PostRepository.cs: 2");
 
     [Fact]
@@ -126,7 +121,6 @@ public partial class ArquiteturaTests
         Conferir("Conserte a causa. Supressão esconde a violação.",
             [.. Contar("src", Supressao), .. Contar("tests", Supressao)]);
 
-    // Ancorado no começo da linha: o texto deste próprio padrão não conta como supressão.
     private const string Supressao = @"^\s*(#pragma\s+warning\s+disable|\[\s*(assembly:\s*)?[\w.]*SuppressMessage)";
 
     [Theory]

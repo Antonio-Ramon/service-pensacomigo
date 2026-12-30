@@ -28,7 +28,6 @@ public class PensaComigoDbContext : DbContext, IUnitOfWork
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Busca insensível a acento (issue #30): unaccent() nos maps do Gridify.
         modelBuilder.HasPostgresExtension("unaccent");
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PensaComigoDbContext).Assembly);

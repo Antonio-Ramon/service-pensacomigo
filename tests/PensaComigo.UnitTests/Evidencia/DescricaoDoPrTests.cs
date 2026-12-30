@@ -60,7 +60,6 @@ public class DescricaoDoPrTests
         while (!File.Exists(Path.Combine(pasta!.FullName, "FEATURE_MAP.md"))) pasta = pasta.Parent;
         var template = File.ReadAllText(Path.Combine(pasta.FullName, ".github", "PULL_REQUEST_TEMPLATE.md"));
 
-        // Três seções presentes e vazias: nenhuma pode "faltar", senão o template está errado.
         var erros = DescricaoDoPr.Validar(template);
         Assert.Equal(3, erros.Count);
         Assert.All(erros, e => Assert.EndsWith("está vazia", e));

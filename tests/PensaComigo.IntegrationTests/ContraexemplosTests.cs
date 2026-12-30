@@ -13,10 +13,6 @@ using PensaComigo.Persistence;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>
-/// Os contraexemplos do modelo (<c>tests/PensaComigo.UnitTests/Formal</c>) repetidos passo a passo na API
-/// com Postgres real: provam que o banco do modelo se comporta como o de verdade nesses casos.
-/// </summary>
 public class ContraexemplosTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     [Fact]
@@ -114,7 +110,6 @@ public class ContraexemplosTests(PensaComigoApiFactory factory) : IClassFixture<
         Assert.Equal(("Editado", 1, 1), (salvo.Titulo, salvo.QtdCurtidas, salvo.QtdVisualizacoes));
     }
 
-    /// <summary>A mesma API e o mesmo banco, mas parando logo depois da primeira consulta com <paramref name="trecho"/>.</summary>
     private HttpClient ApiQuePara(string trecho, Func<Task> noMeio) =>
         factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
             s.ConfigureDbContext<PensaComigoDbContext>(o => o.AddInterceptors(new Parada(trecho, noMeio))))).CreateClient();

@@ -32,8 +32,9 @@ Os PRs 3 a 5 ganham desenho próprio depois do 2. Tornar o CI obrigatório na `m
 
 ## Limpeza de comentários
 
-Decidida pelo dono em 2026-12-30; antes estava fora do escopo. As aulas do `.teach/` não mudaram.
+Decidida pelo dono em 2026-12-30. A primeira limpeza guardou o porquê; a segunda, no mesmo dia, substituiu o critério: quase todo comentário sai.
 
-- **Fica:** porquê, decisão (ADR, issue), segurança, limite conhecido (`ponytail:`), achado conhecido, unidade e valor que o código não explica.
-- **Sai:** o que repete nome, assinatura ou atributo, passo numerado de teste, história da construção ("Fatia 5", "Ticket 03") e aula de framework.
-- **Prova:** `dotnet run tools/so-comentarios.cs -- <commit>` compara os tokens do Roslyn e reprova se algo além de comentário mudou em `src`, `tests` ou `tools`, inclusive arquivo novo sem `git add`. Não acusa espaço em branco em `.cs` nem arquivo ignorado pelo `.gitignore`. Roda à mão, não no CI.
+- **Fica:** só segurança, perda de dado ou concorrência que o código não mostra e nenhum teste cobra, em até 2 linhas.
+- **Sai:** todo o resto, inclusive `///`. O porquê vai no commit ou no PR.
+- **Trava:** `ComentariosTests` congela as linhas de comentário por arquivo; `Migrations` geradas ficam fora.
+- **Prova da limpeza:** `dotnet run tools/so-comentarios.cs -- <commit>` compara os tokens do Roslyn e reprova se algo além de comentário mudou em `src`, `tests` ou `tools`, inclusive arquivo novo sem `git add`. Não acusa espaço em branco em `.cs` nem arquivo ignorado pelo `.gitignore`. Roda à mão, não no CI.

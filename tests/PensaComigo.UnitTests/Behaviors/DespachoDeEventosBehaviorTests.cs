@@ -7,10 +7,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.UnitTests.Behaviors;
 
-/// <summary>
-/// Trava a regra do ADR 0001: evento só sai depois do commit. Inverter a ordem de registro
-/// dos behaviors no <c>AddApplication</c> compila e sobe — este teste é o único sinal.
-/// </summary>
 public class DespachoDeEventosBehaviorTests
 {
     private sealed record Evento : INotification;
@@ -38,8 +34,6 @@ public class DespachoDeEventosBehaviorTests
             estoura ? throw new InvalidOperationException("commit falhou") : Task.FromResult(1);
     }
 
-    /// <summary>Monta a cebola na MESMA ordem do AddApplication: Despacho por fora, UnitOfWork
-    /// por dentro, handler no centro enfileirando.</summary>
     private static Task<string> Executar(FilaDeEventos fila, PublisherFake publisher, bool commitEstoura)
     {
         var despacho = new DespachoDeEventosBehavior<Comando, string>(fila, publisher);
@@ -79,8 +73,6 @@ public class DespachoDeEventosBehaviorTests
         Assert.Empty(publisher.Publicados);
     }
 
-    /// <summary>Os dois testes acima montam a cebola à mão; este confere que o AddApplication
-    /// monta na mesma ordem — sem ele, inverter as duas linhas do registro passaria batido.</summary>
     [Fact]
     public void Despacho_e_registrado_por_fora_do_unit_of_work()
     {

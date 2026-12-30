@@ -14,11 +14,6 @@ using PensaComigo.Persistence;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>
-/// Cada teste usa um <b>User-Agent próprio</b>: o hash do visitante nasce de
-/// IP + User-Agent e o rate limit é por visitante — com um UA só, o 6º comentário
-/// do arquivo inteiro tomaria 429 e os testes se contaminariam.
-/// </summary>
 public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     [Fact]
@@ -33,7 +28,7 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         resp.EnsureSuccessStatusCode();
         var comentario = await resp.Content.ReadFromJsonAsync<ComentarioResponse>();
 
-        Assert.True(comentario!.Aprovado);      // moderação automática: sem fila de aprovação
+        Assert.True(comentario!.Aprovado);
         Assert.Null(comentario.ParentId);
 
         using var scope = factory.Services.CreateScope();
@@ -42,7 +37,7 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
 
         Assert.Equal(post.Id, salvo.PostId);
         Assert.True(salvo.Aprovado);
-        Assert.NotEqual(default, salvo.DataCriacao);   // default now() da coluna
+        Assert.NotEqual(default, salvo.DataCriacao);
     }
 
     [Fact]
@@ -59,7 +54,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         var filho = await resposta.Content.ReadFromJsonAsync<ComentarioResponse>();
         Assert.Equal(raiz.Id, filho!.ParentId);
 
-        // 2º nível: o schema aceitaria (parent_id é livre), a regra de negócio não.
         var neto = await leitor.PostAsJsonAsync($"/api/v1/posts/{post.Id}/comentarios",
             new { parentId = filho.Id, autor = "Antonio", conteudo = "Resposta da resposta." });
 
@@ -120,7 +114,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
 
         Assert.Equal(HttpStatusCode.TooManyRequests, sexto.StatusCode);
 
-        // Outro visitante (User-Agent diferente → outro hash) não é afetado.
         var outro = await ClienteVisitante().PostAsJsonAsync($"/api/v1/posts/{post.Id}/comentarios",
             new { autor = "Calmo", conteudo = "Cheguei agora." });
 
@@ -138,7 +131,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         var pagina = await factory.CreateClient()
             .GetFromJsonAsync<Pagina<ComentarioListaResponse>>($"/api/v1/posts/{post.Id}/comentarios");
 
-        // TotalItems conta RAÍZES (2), não as 3 linhas da tabela.
         Assert.Equal(2, pagina!.TotalItems);
         Assert.Equal(2, pagina.Items.Count);
 
@@ -163,8 +155,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
 
         var anonimo = factory.CreateClient();
 
-        // Escondido não volta nem pedindo explicitamente: `aprovado` não está no mapper,
-        // e campo não mapeado é IGNORADO (IgnoreNotMappedFields no Program).
         var tentativa = await anonimo.GetFromJsonAsync<Pagina<ComentarioListaResponse>>(
             $"/api/v1/posts/{post.Id}/comentarios?filter=aprovado=false");
 
@@ -187,7 +177,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         await admin.PatchAsync(
             $"/api/v1/posts/{post.Id}/comentarios/{raiz.Id}/ocultar", new StringContent(string.Empty));
 
-        // Anônimo não vê; admin vê, marcado como oculto — é o que a tela de moderação usa.
         var paraAnonimo = await factory.CreateClient()
             .GetFromJsonAsync<Pagina<ComentarioListaResponse>>($"/api/v1/posts/{post.Id}/comentarios");
         Assert.DoesNotContain(paraAnonimo!.Items, c => c.Id == raiz.Id);
@@ -220,7 +209,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>();
 
-        // Cascata da auto-referência parent_id: quem apaga a resposta é o banco.
         Assert.False(await db.Comentarios.AnyAsync(c => c.Id == raiz.Id || c.Id == resposta.Id));
     }
 
@@ -234,7 +222,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         var anonimo = await factory.CreateClient().DeleteAsync(rota);
         Assert.Equal(HttpStatusCode.Unauthorized, anonimo.StatusCode);
 
-        // Autenticado mas sem a claim: 403 (sei quem é você, não pode) — não 401.
         var comum = await (await ClienteAsync(admin: false)).DeleteAsync(rota);
         Assert.Equal(HttpStatusCode.Forbidden, comum.StatusCode);
     }
@@ -245,7 +232,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         var (post, autor) = await CriarPostComAutorAsync();
         var dono = ClienteDe(autor);
 
-        // Sem `autor` no corpo de propósito: quem está logado assina com a conta.
         var resp = await dono.PostAsJsonAsync($"/api/v1/posts/{post.Id}/comentarios",
             new { conteudo = "Obrigado por escrever, Marina." });
 
@@ -292,10 +278,10 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
 
         var doVisitante = Assert.Single(pagina!.Items, c => c.Id == anonimo.Id);
         Assert.False(doVisitante.EhAutorDoPost);
-        Assert.Null(doVisitante.AutorImagemUrl);   // visitante não tem conta, nem foto
+        Assert.Null(doVisitante.AutorImagemUrl);
 
         var logado = Assert.Single(pagina.Items, c => c.Id == doOutro!.Id);
-        Assert.False(logado.EhAutorDoPost);        // logado sim, dono do post não
+        Assert.False(logado.EhAutorDoPost);
         Assert.NotNull(logado.AutorImagemUrl);
     }
 
@@ -314,7 +300,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         HttpClient client, Guid postId, Guid paiId, string texto) =>
         ComentarAsync(client, postId, texto, paiId);
 
-    /// <summary>Cliente com JWT de um usuário do seed (todos admin).</summary>
     private Task<HttpClient> ClienteAdminAsync() => ClienteAsync(admin: true);
 
     private async Task<HttpClient> ClienteAsync(bool admin)
@@ -323,7 +308,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         var db = scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>();
         var jwt = scope.ServiceProvider.GetRequiredService<IJwtTokenGenerator>();
 
-        // O seed só tem admins — o usuário comum é criado aqui, uma vez.
         var usuario = await db.Usuarios.FirstOrDefaultAsync(u => u.IsAdmin == admin);
         if (usuario is null)
         {
@@ -355,7 +339,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         return client;
     }
 
-    /// <summary>Cliente anônimo com identidade de visitante única (isola o rate limit).</summary>
     private HttpClient ClienteVisitante()
     {
         var client = factory.CreateClient();
@@ -380,7 +363,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>();
         var jwt = scope.ServiceProvider.GetRequiredService<IJwtTokenGenerator>();
-        // Admin de propósito: o "Leitor Comum" é o contraponto nos testes de marca de autor.
         var autor = await db.Usuarios.FirstAsync(u => u.IsAdmin);
 
         var client = factory.CreateClient();

@@ -27,8 +27,6 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
                .WithOne(p => p.Autor)
                .HasForeignKey(p => p.AutorId);
 
-        // Seed dos autores. Guid e DataCriacao FIXOS: HasData exige PK constante e
-        // valor explícito para colunas obrigatórias (o now() default não vale aqui).
         builder.HasData(
             new Usuario
             {

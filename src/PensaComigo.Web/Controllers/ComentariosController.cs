@@ -13,10 +13,6 @@ using PensaComigo.Web.Visitantes;
 
 namespace PensaComigo.Web.Controllers;
 
-/// <summary>
-/// Comentário é do post: a rota é aninhada e o <c>postId</c> sai dela, não do corpo.
-/// Sem <c>[Authorize]</c> — leitor comenta sem conta; quem contém abuso é o rate limit.
-/// </summary>
 [ApiController]
 [Route("api/v1/posts/{postId:guid}/comentarios")]
 public class ComentariosController(ISender mediator, HashVisitante hash) : ControllerBase
@@ -26,8 +22,6 @@ public class ComentariosController(ISender mediator, HashVisitante hash) : Contr
     public async Task<ActionResult<ComentarioResponse>> Criar(
         Guid postId, CriarComentarioRequest req, CancellationToken ct)
     {
-        // Logado comenta como ELE MESMO: o id sai da claim e o nome é resolvido no handler.
-        // Anônimo segue mandando o nome no corpo, que é o caso normal da conversa.
         var command = new CriarComentarioCommand(
             postId, req.ParentId, req.Autor ?? string.Empty, req.Conteudo, hash.De(HttpContext), UsuarioLogado);
 
@@ -38,10 +32,6 @@ public class ComentariosController(ISender mediator, HashVisitante hash) : Contr
     [HttpGet]
     public async Task<ActionResult<Pagina<ComentarioListaResponse>>> Listar(
         Guid postId, [FromQuery] GridifyQuery consulta, CancellationToken ct) =>
-        // Página/ordem/filtro vêm da querystring; o post sai da ROTA — o cliente não
-        // escolhe de qual post lê, e por isso `postId` não é campo da consulta.
-        // Ocultos entram só para admin, e o flag vem da CLAIM, nunca da querystring:
-        // é o que faz a tela de moderação enxergar o que escondeu (e poder reexibir).
         Ok(await mediator.Send(
             new ListarComentariosQuery(postId, consulta) { IncluirOcultos = EhAdmin }, ct));
 

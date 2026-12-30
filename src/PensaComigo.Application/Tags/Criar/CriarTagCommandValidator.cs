@@ -7,7 +7,6 @@ public class CriarTagCommandValidator : AbstractValidator<CriarTagCommand>
 {
     public CriarTagCommandValidator()
     {
-        // O Must deixa passar texto em branco: o NotEmpty já acusa, e a mensagem não se repete.
         RuleFor(c => c.Nome)
             .NotEmpty().WithMessage("O nome da tag é obrigatório.")
             .MaximumLength(50).WithMessage("O nome da tag tem no máximo 50 caracteres.")

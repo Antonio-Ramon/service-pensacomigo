@@ -5,23 +5,14 @@ using PensaComigo.Domain.Exceptions;
 
 namespace PensaComigo.Domain.Fluxos;
 
-/// <summary>Estado calculado: <c>Status</c> gravado + <c>DataPublicacao</c> + relógio.</summary>
 public enum EstadoPost { Rascunho, Agendado, AgendadoVencido, Publicado }
 
-/// <summary><c>VencerData</c> não é comando: ninguém o executa, é o relógio passando da data.</summary>
 public enum EventoPost { SalvarRascunho, Agendar, ManterAgendamento, Publicar, Deletar, VencerData }
 
-/// <summary>O que o feed ouve quando a transição acontece.</summary>
 public enum AnuncioPost { Nenhum, PostPublicado, PostRemovido }
 
-/// <param name="De">null = o post ainda não existe.</param>
-/// <param name="Para">null = o post deixou de existir.</param>
 public sealed record TransicaoPost(EstadoPost? De, EventoPost Evento, EstadoPost? Para, AnuncioPost Anuncio);
 
-/// <summary>
-/// Máquina de estados do post, declarada uma vez: o código do produto a executa e
-/// <c>docs/fluxo-do-post.md</c> é gerado dela. Descreve o comportamento que existe, inclusive o estranho.
-/// </summary>
 public static class FluxoDoPost
 {
     public static readonly IReadOnlyList<TransicaoPost> Transicoes =
@@ -67,7 +58,6 @@ public static class FluxoDoPost
 
     public static bool EstaNoAr(EstadoPost estado) => estado is EstadoPost.Publicado or EstadoPost.AgendadoVencido;
 
-    /// <summary>A mesma pergunta em forma de consulta, para o EF traduzir. Um teste prende as duas.</summary>
     public static Expression<Func<Post, bool>> NoAr(DateTime agora) =>
         p => p.Status == StatusPost.Publicado || (p.Status == StatusPost.Agendado && p.DataPublicacao <= agora);
 
@@ -95,9 +85,6 @@ public static class FluxoDoPost
         _ => StatusPost.Agendado,
     };
 
-    /// <summary>
-    /// Publicar congela a data na PRIMEIRA publicação: republicar ou reagendar não reposiciona o post no feed.
-    /// </summary>
     public static DateTime? DataAposSalvar(EventoPost evento, DateTime? atual, DateTime? primeira, DateTime? escolhida, DateTime agora) => evento switch
     {
         EventoPost.SalvarRascunho => primeira,

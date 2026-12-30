@@ -5,7 +5,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.UnitTests.Fakes;
 
-/// <summary>Para escrever post sem tag. O resto estoura, como no <see cref="PostRepositorioFake"/>.</summary>
 public sealed class SemTagsFake : ITagRepository
 {
     public Task<List<Tag>> ObterPorIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default) => Task.FromResult(new List<Tag>());

@@ -12,16 +12,13 @@ public class TagRepository(PensaComigoDbContext db) : ITagRepository
     public Task<Tag?> ObterPorIdAsync(Guid id, CancellationToken ct = default) =>
         db.Tags.FirstOrDefaultAsync(t => t.Id == id, ct);
 
-    /// <summary>Whitelist do que o cliente pode filtrar/ordenar via querystring. Nada fora daqui.</summary>
     private static readonly IGridifyMapper<Tag> Mapper = new GridifyMapper<Tag>()
-        // unaccent nos dois lados: coluna no SQL, termo no C# (issue #30).
         .AddMap("id", t => t.Id)
         .AddMap("nome", t => EF.Functions.Unaccent(t.Nome), v => Textos.RemoverAcentos(v))
         .AddMap("slug", t => t.Slug);
 
     public async Task<Pagina<Tag>> ListarAsync(IGridifyQuery consulta, CancellationToken ct = default)
     {
-        // Sem ordem explícita a paginação fica instável (o banco não garante a mesma página duas vezes).
         consulta.Limitar("nome");
 
         var (total, query) = await db.Tags.AsNoTracking().GridifyQueryableAsync(consulta, Mapper, ct);
@@ -31,8 +28,6 @@ public class TagRepository(PensaComigoDbContext db) : ITagRepository
     public Task<bool> ExistePorSlugAsync(string slug, CancellationToken ct = default) =>
         db.Tags.AnyAsync(t => t.Slug == slug, ct);
 
-    // SEM AsNoTracking de propósito: o handler pendura essas instâncias no Post e o
-    // change tracker precisa saber que elas já existem (senão o EF tenta INSERT na tag).
     public Task<List<Tag>> ObterPorIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default) =>
         db.Tags.Where(t => ids.Contains(t.Id)).ToListAsync(ct);
 

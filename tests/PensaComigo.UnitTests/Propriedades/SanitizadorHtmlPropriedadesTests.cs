@@ -7,7 +7,6 @@ namespace PensaComigo.UnitTests.Propriedades;
 
 public partial class SanitizadorHtmlPropriedadesTests
 {
-    // Escrita de novo aqui de propósito: se alguém afrouxar a lista do sanitizador, o teste acusa.
     private static readonly HashSet<string> Tags =
         ["p", "h2", "h3", "blockquote", "ul", "ol", "li", "hr", "strong", "em", "u", "s", "code", "mark", "a", "sup", "sub", "br", "div", "q", "b"];
     private static readonly HashSet<string> Atributos = ["href", "title", "class"];
@@ -23,7 +22,6 @@ public partial class SanitizadorHtmlPropriedadesTests
         " href=\"//ex.com\"", " src=x", " onerror=alert(1)", " onclick='a()'", " style=\"color:red\"", " class=\"verse r x\"",
         " class=aside", " title=\"a&quot;><script>x\"", " id=x", " xlink:href=\"javascript:x\"", " srcdoc=\"<b>\"", " /");
 
-    // Fragmentos soltos, sem fechar tag nem aspas direito: é o HTML torto que engana sanitizador.
     private static readonly Gen<string> Html =
         Gen.OneOf(
                 Gen.Select(Tag, Atributo.Array[0, 3], (t, a) => $"<{t}{string.Concat(a)}>"),
@@ -53,7 +51,6 @@ public partial class SanitizadorHtmlPropriedadesTests
 
     private static bool LinkSeguro(string? href)
     {
-        // Navegador ignora espaço e caractere de controle ao ler o esquema.
         var visto = Controle().Replace(href ?? "", "").ToLowerInvariant();
         var esquema = Esquema().Match(visto);
         return !esquema.Success || esquema.Groups[1].Value is "http" or "https";

@@ -11,15 +11,10 @@ using Testcontainers.PostgreSql;
 
 namespace PensaComigo.E2ETests;
 
-/// <summary>
-/// A API de verdade: o executável em outro processo, com Kestrel, porta livre e Postgres descartável.
-/// Nada é trocado na injeção de dependência; o que é falso fica do lado de fora (internet e sessão).
-/// </summary>
 public sealed class ApiReal : IAsyncLifetime, IDisposable
 {
     private const string Aviso = "Now listening on: ";
 
-    // O ambiente do filho começa vazio: só o necessário para o dotnet rodar atravessa.
     private static readonly string[] Herdadas = ["PATH", "SystemRoot", "TEMP", "TMP", "TMPDIR", "HOME", "DOTNET_ROOT"];
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine").Build();
@@ -31,7 +26,6 @@ public sealed class ApiReal : IAsyncLifetime, IDisposable
         ["Jwt:Issuer"] = "pensacomigo-e2e",
         ["Jwt:Audience"] = "pensacomigo-e2e",
         ["Visitantes:Pepper"] = "pepper-de-teste-com-32-caracteres!",
-        // `.invalid` nunca resolve (RFC 2606): se o proxy falso falhar, ainda assim não sai.
         ["Supabase:Url"] = "https://supabase.invalid",
         ["Supabase:ServiceRoleKey"] = "chave-de-teste",
         ["Google:ClientId"] = "cliente-de-teste",
@@ -49,7 +43,7 @@ public sealed class ApiReal : IAsyncLifetime, IDisposable
 
     public async Task InitializeAsync()
     {
-        SoLocal.Exigir($"http://{_postgres.Hostname}"); // DOCKER_HOST pode apontar para outra máquina
+        SoLocal.Exigir($"http://{_postgres.Hostname}");
         await _postgres.StartAsync();
         _config["ConnectionStrings:Default"] = SoLocal.ExigirBanco(_postgres.GetConnectionString());
 
@@ -64,11 +58,9 @@ public sealed class ApiReal : IAsyncLifetime, IDisposable
         _endereco = SoLocal.Exigir(await SubirProcessoAsync(await Internet.SubirAsync()));
     }
 
-    /// <summary>Sessão de teste: o gerador de token da própria API, com a chave de teste. Sem usuário, é visitante.</summary>
     public HttpClient Cliente(Usuario? usuario = null)
     {
         var cliente = new HttpClient(new SoLocal()) { BaseAddress = _endereco };
-        // O visitante é IP + User-Agent: um valor por cliente evita dividir curtida e limite de comentário.
         cliente.DefaultRequestHeaders.UserAgent.ParseAdd($"e2e/{Guid.NewGuid():N}");
         if (usuario is not null)
         {
@@ -95,7 +87,7 @@ public sealed class ApiReal : IAsyncLifetime, IDisposable
         foreach (var nome in Herdadas)
             if (Environment.GetEnvironmentVariable(nome) is { } valor) inicio.Environment[nome] = valor;
         foreach (var (chave, valor) in _config) inicio.Environment[chave.Replace(":", "__")] = valor;
-        inicio.Environment["ASPNETCORE_ENVIRONMENT"] = "E2E"; // fora de Development: não lê user-secrets
+        inicio.Environment["ASPNETCORE_ENVIRONMENT"] = "E2E";
         inicio.Environment["ASPNETCORE_URLS"] = "http://127.0.0.1:0";
         inicio.Environment["HTTP_PROXY"] = proxy;
         inicio.Environment["HTTPS_PROXY"] = proxy;
@@ -122,7 +114,6 @@ public sealed class ApiReal : IAsyncLifetime, IDisposable
 
     public async Task DisposeAsync()
     {
-        // Sem endereço, o processo pode nem ter começado.
         if (_endereco is not null && !_processo.HasExited)
         {
             _processo.Kill(entireProcessTree: true);

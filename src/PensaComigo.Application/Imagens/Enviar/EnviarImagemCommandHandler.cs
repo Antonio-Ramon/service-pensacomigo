@@ -3,11 +3,6 @@ using PensaComigo.Application.Storage;
 
 namespace PensaComigo.Application.Imagens.Enviar;
 
-/// <summary>
-/// Monta o path NO SERVIDOR e manda os bytes pro storage. O dono da pasta vem da claim e o
-/// nome é um Guid novo: nome de arquivo do cliente é entrada hostil (path traversal, colisão,
-/// unicode esquisito) e aqui só a extensão dele sobrevive.
-/// </summary>
 public class EnviarImagemCommandHandler(IStorage storage)
     : IRequestHandler<EnviarImagemCommand, ImagemResponse>
 {

@@ -5,16 +5,11 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.UnitTests.Fakes;
 
-/// <summary>
-/// Só o que os casos de uso testados aqui tocam; o resto da interface estoura se for chamado —
-/// um teste que caia em <c>NotSupportedException</c> está exercitando outro caminho que o esperado.
-/// </summary>
 public class PostRepositorioFake(int? contadorCurtidas = null, Post? post = null) : IPostRepository
 {
     public Post? Removido { get; private set; }
     public Post? Adicionado { get; private set; }
 
-    /// <summary>O que o <c>UPDATE ... RETURNING</c> devolveria; <c>null</c> = nenhuma linha casou.</summary>
     public Task<int?> AjustarCurtidasAsync(Guid id, int delta, CancellationToken ct = default) =>
         Task.FromResult(contadorCurtidas);
 

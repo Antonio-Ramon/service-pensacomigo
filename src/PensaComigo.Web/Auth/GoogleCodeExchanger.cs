@@ -4,8 +4,6 @@ using PensaComigo.Domain.Exceptions;
 
 namespace PensaComigo.Web.Auth;
 
-/// <summary>Impl real do seam: POST no endpoint de token do Google com o client_secret.
-/// O id_token que volta ainda passa pelo <see cref="GoogleTokenValidator"/> no handler de login.</summary>
 public class GoogleCodeExchanger(HttpClient http, IConfiguration config) : IGoogleCodeExchanger
 {
     public async Task<string> TrocarCodePorIdTokenAsync(string code, string redirectUri, CancellationToken ct = default)

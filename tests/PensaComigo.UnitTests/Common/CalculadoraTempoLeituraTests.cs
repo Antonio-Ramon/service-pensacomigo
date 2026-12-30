@@ -11,9 +11,9 @@ public class CalculadoraTempoLeituraTests
     private static string Palavras(int n) => string.Join(' ', Enumerable.Repeat("palavra", n));
 
     [Theory]
-    [InlineData(1, 1)]      // post curtíssimo ainda é 1 minuto
-    [InlineData(200, 1)]    // exatamente o limite
-    [InlineData(201, 2)]    // 1 palavra a mais → arredonda pra cima
+    [InlineData(1, 1)]
+    [InlineData(200, 1)]
+    [InlineData(201, 2)]
     [InlineData(600, 3)]
     public void Calcula_por_palavras_arredondando_pra_cima(int palavras, int esperado) =>
         Assert.Equal(esperado, CalculadoraTempoLeitura.Calcular([Texto(Palavras(palavras))]));

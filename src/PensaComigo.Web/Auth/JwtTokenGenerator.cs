@@ -7,10 +7,6 @@ using PensaComigo.Domain.Entities;
 
 namespace PensaComigo.Web.Auth;
 
-/// <summary>
-/// Emite o JWT PRÓPRIO com a MESMA chave/issuer/audience
-/// que o <c>Program.cs</c> valida — assina aqui, valida lá.
-/// </summary>
 public class JwtTokenGenerator(IConfiguration config) : IJwtTokenGenerator
 {
     public string Gerar(Usuario usuario)
@@ -23,8 +19,6 @@ public class JwtTokenGenerator(IConfiguration config) : IJwtTokenGenerator
         [
             new(JwtRegisteredClaimNames.Sub, usuario.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, usuario.Email),
-            // Minúsculo: RequireClaim compara STRING exata, e bool.ToString() dá "True".
-            // Emitir "true" mantém o valor igual ao JSON e a policy legível.
             new("is_admin", usuario.IsAdmin ? "true" : "false"),
         ];
 

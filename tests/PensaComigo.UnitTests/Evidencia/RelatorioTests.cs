@@ -65,7 +65,6 @@ public class RelatorioTests
     public void Mostra_o_diagrama_so_quando_o_pr_toca_o_fluxo_do_post(string arquivo, bool mostra) =>
         Assert.Equal(mostra, Gerar([arquivo]).Contains("```mermaid\nstateDiagram-v2\n    [*] --> A\n```\n", StringComparison.Ordinal));
 
-    /// <summary>Caminho renomeado deixaria de disparar o diagrama sem ninguém ver.</summary>
     [Fact]
     public void Todo_caminho_do_fluxo_do_post_existe() =>
         Assert.All(Relatorio.FluxoDoPost, c => Assert.True(Path.Exists(Path.Combine(Arquitetura.Codigo.Raiz, c)), c));

@@ -9,7 +9,6 @@ public class LikeRepository(PensaComigoDbContext db) : ILikeRepository
     public Task<bool> ExisteAsync(Guid postId, string viewerHash, CancellationToken ct = default) =>
         db.Likes.AnyAsync(l => l.PostId == postId && l.ViewerHash == viewerHash, ct);
 
-    // Sem AsNoTracking: o handler de descurtir vai chamar Remover nesta instância.
     public Task<Like?> ObterAsync(Guid postId, string viewerHash, CancellationToken ct = default) =>
         db.Likes.FirstOrDefaultAsync(l => l.PostId == postId && l.ViewerHash == viewerHash, ct);
 
