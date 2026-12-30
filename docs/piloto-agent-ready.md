@@ -10,9 +10,18 @@
 | 2. Mapa e acesso | `FEATURE_MAP.md` conferido por teste; 401/403 em cada rota protegida; todo endpoint declara `[Authorize]` ou `[AllowAnonymous]` | cada trava é quebrada de propósito e reprova |
 | 3. Evidência | relatório gerado pelo CI e comentado no PR; template com resumo, fluxo e não verificado | descrição incompleta reprova |
 | 4. Propriedades | slug, sanitização de HTML, guarda SSRF, rate limit, contador de curtidas | cada propriedade falha com a regra quebrada |
-| 5. Padrões | analyzers e testes de arquitetura | violação nova reprova |
+| 5. Padrões | regras definidas em `docs/regras-hard.md`; testes de arquitetura; legado congelado | violação nova reprova |
 
 Os PRs 3 a 5 ganham desenho próprio depois do 2. Tornar o CI obrigatório na `main` é decisão do dono, depois de alguns PRs verdes.
+
+## Depois do PR 5 (adiado pelo dono em 2026-12-29: primeiro definir as regras)
+
+1. **Curtidas:** defeito confirmado em rota pública. Oito descurtidas simultâneas do mesmo visitante zeram o contador com 2 curtidas reais.
+2. Trocar a propriedade do sanitizador por "a segunda passada é ponto fixo".
+3. Congelar o contrato HTTP e o JSON de `Bloco`.
+4. Zerar o legado congelado: paginação, `Gridify` no Domain, EF no Web, fatias cruzadas, estáticos em testes.
+5. Encapsular as entidades, uma por PR.
+6. Checks obrigatórios na `main`.
 
 ## Caminhos considerados
 
