@@ -11,7 +11,13 @@ public class PensaComigoDbContext : DbContext, IUnitOfWork
     {
     }
 
-    public Task<int> CommitAsync(CancellationToken ct = default) => SaveChangesAsync(ct);
+    public async Task<int> CommitAsync(CancellationToken ct = default)
+    {
+        var linhas = await SaveChangesAsync(ct);
+        if (Database.CurrentTransaction is not null)
+            await Database.CommitTransactionAsync(ct);
+        return linhas;
+    }
 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Post> Posts => Set<Post>();

@@ -100,12 +100,11 @@ public partial class ArquiteturaTests
             "src/PensaComigo.Application/Behaviors/UnitOfWorkBehavior.cs: 1", // o ponto oficial
             "src/PensaComigo.Domain/Repositories/IUnitOfWork.cs: 1",          // a assinatura
             "src/PensaComigo.Persistence/PensaComigoDbContext.cs: 2",         // a implementação
-            "src/PensaComigo.Persistence/Repositories/PostRepository.cs: 2"); // contadores, fora da transação
+            "src/PensaComigo.Persistence/Repositories/PostRepository.cs: 2");
 
     [Fact]
     public void Contador_gravado_fora_da_transacao_nao_ganha_novos_usos() =>
-        // Curtir e descurtir: defeito conhecido (descurtidas simultâneas zeram o contador).
-        Conferir("AjustarCurtidasAsync e IncrementarVisualizacoesAsync gravam na hora, fora da transação.",
+        Conferir("AjustarCurtidasAsync e IncrementarVisualizacoesAsync gravam na hora, sem passar pelo change tracker.",
             Contar("src/PensaComigo.Application", @"\b(AjustarCurtidasAsync|IncrementarVisualizacoesAsync)\("),
             "src/PensaComigo.Application/Curtidas/Curtir/CurtirPostCommandHandler.cs: 1",
             "src/PensaComigo.Application/Curtidas/Descurtir/DescurtirPostCommandHandler.cs: 1",

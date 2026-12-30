@@ -121,6 +121,9 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
     // vazia = nenhuma linha casou). Interpolação em FormattableString vira parâmetro, não concat.
     public async Task<int?> AjustarCurtidasAsync(Guid id, int delta, CancellationToken ct = default)
     {
+        if (db.Database.CurrentTransaction is null)
+            await db.Database.BeginTransactionAsync(ct);
+
         var atualizado = await db.Database.SqlQuery<int>(
             $"""
             UPDATE posts SET qtd_curtidas = qtd_curtidas + {delta}
