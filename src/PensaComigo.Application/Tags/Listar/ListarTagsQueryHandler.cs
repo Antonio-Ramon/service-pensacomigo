@@ -4,7 +4,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Tags.Listar;
 
-/// <summary>Só lê. Sem regra: repassa a consulta (filtro/ordem/página) ao repo e projeta pro response.</summary>
 public class ListarTagsQueryHandler(ITagRepository tags)
     : IRequestHandler<ListarTagsQuery, Pagina<TagResponse>>
 {

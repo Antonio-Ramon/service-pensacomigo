@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PensaComigo.Web.Visitantes;
 
-/// <summary>Seção <c>Visitantes</c> do config. Validada na subida (ver Program.cs).</summary>
 public sealed class VisitantesOptions
 {
     /// <summary>

@@ -7,8 +7,7 @@ using PensaComigo.Domain.Repositories;
 namespace PensaComigo.Application.Tags.Criar;
 
 /// <summary>
-/// Regra do caso de uso: deriva o slug do nome, recusa slug duplicado (422 amigável
-/// em vez de estourar o índice único no banco) e grava. UnitOfWorkBehavior commita.
+/// Recusa slug duplicado: 422 amigável em vez de estourar o índice único no banco.
 /// </summary>
 public class CriarTagCommandHandler(ITagRepository tags)
     : IRequestHandler<CriarTagCommand, TagResponse>

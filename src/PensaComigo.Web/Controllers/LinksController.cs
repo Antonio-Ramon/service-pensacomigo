@@ -12,7 +12,6 @@ namespace PensaComigo.Web.Controllers;
 [Route("api/v1/[controller]")]
 public class LinksController(ISender mediator) : ControllerBase
 {
-    /// <summary>Preview Open Graph pro bloco de link: colar URL no editor monta o card.</summary>
     [HttpGet("preview")]
     public async Task<ActionResult<LinkPreviewResponse>> Preview(
         [FromQuery] string url, CancellationToken ct) =>

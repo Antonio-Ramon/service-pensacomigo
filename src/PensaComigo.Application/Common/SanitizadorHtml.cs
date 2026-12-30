@@ -24,9 +24,7 @@ public static class SanitizadorHtml
 
         s.AllowedTags.Clear();
         s.AllowedTags.UnionWith([
-            // estrutura
             "p", "h2", "h3", "blockquote", "ul", "ol", "li", "hr",
-            // inline
             "strong", "em", "u", "s", "code", "mark", "a", "sup", "sub", "br",
             // padrões do design system (verse/aside)
             "div", "q", "b",

@@ -7,11 +7,7 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Posts.Editar;
 
-/// <summary>
-/// Editar não constrói entidade nova: carrega a RASTREADA, muda propriedade e pronto —
-/// o change tracker (Fatia 16) monta o UPDATE e o UnitOfWorkBehavior commita.
-/// Slug não entra: congelou na criação.
-/// </summary>
+/// <summary>Slug não entra: congelou na criação.</summary>
 public class EditarPostCommandHandler(
     IPostRepository posts, ITagRepository tags, IEtapaRepository etapas, FilaDeEventos eventos, TimeProvider relogio)
     : IRequestHandler<EditarPostCommand, PostResponse>
@@ -53,8 +49,6 @@ public class EditarPostCommandHandler(
         post.Status = FluxoDoPost.StatusDe(transicao.Para!.Value);
         post.DataPublicacao = FluxoDoPost.DataAposSalvar(transicao.Evento, post.DataPublicacao, cmd.DataPublicacao, agora);
 
-        // Trocar a coleção inteira: o EF compara com o que carregou e emite só o
-        // delta em post_tags (DELETE das que saíram, INSERT das que entraram).
         post.Tags = vinculadas;
 
         // Despublicar some do feed tanto quanto deletar — para quem está olhando, é o mesmo fato.

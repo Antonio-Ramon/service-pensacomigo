@@ -23,7 +23,6 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         builder.HasIndex(u => u.Email).IsUnique();
         builder.HasIndex(u => u.GoogleId).IsUnique();
 
-        // 1:N — um Usuario escreve muitos Posts (lado inverso configurado aqui)
         builder.HasMany(u => u.Posts)
                .WithOne(p => p.Autor)
                .HasForeignKey(p => p.AutorId);

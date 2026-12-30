@@ -4,11 +4,7 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Auth.Login;
 
-/// <summary>
-/// O coração do caso de uso. O Controller só faz Send(command); toda a regra vive aqui.
-/// Fluxo: valida token Google → acha usuário do seed por email → recusa fora do seed →
-/// preenche google_id/foto no 1º login → emite JWT.
-/// </summary>
+/// <summary>Só entra quem já está no seed: fora dele, recusa.</summary>
 public class LoginGoogleCommandHandler(
     IGoogleTokenValidator google,
     IUsuarioRepository usuarios,
@@ -21,7 +17,6 @@ public class LoginGoogleCommandHandler(
         var usuario = await usuarios.ObterPorEmailAsync(conta.Email, ct)
             ?? throw new NaoEncontradoException("Usuário", conta.Email);
 
-        // Primeiro login: puxa google_id e foto da conta Google (UnitOfWorkBehavior commita).
         if (usuario.GoogleId is null)
         {
             usuario.GoogleId = conta.GoogleId;

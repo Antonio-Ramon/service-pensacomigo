@@ -11,10 +11,6 @@ namespace PensaComigo.Web.Controllers;
 [Route("api/v1/[controller]")]
 public class UsuariosController(ISender mediator) : ControllerBase
 {
-    /// <summary>
-    /// Perfil do próprio usuário logado. [Authorize] exige um JWT válido; sem ele → 401 automático.
-    /// O `User` (ClaimsPrincipal) é preenchido pelo middleware de autenticação a partir do token.
-    /// </summary>
     [Authorize]
     [HttpGet("me")]
     public async Task<ActionResult<PerfilResponse>> EuMesmo(CancellationToken ct)

@@ -15,12 +15,9 @@ using PensaComigo.Persistence;
 namespace PensaComigo.IntegrationTests;
 
 /// <summary>
-/// Ticket 07 (1ª metade): comentar, responder e a moderação automática.
-/// <para>
 /// Cada teste usa um <b>User-Agent próprio</b>: o hash do visitante nasce de
 /// IP + User-Agent e o rate limit é por visitante — com um UA só, o 6º comentário
 /// do arquivo inteiro tomaria 429 e os testes se contaminariam.
-/// </para>
 /// </summary>
 public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
@@ -138,7 +135,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         await ResponderAsync(ClienteVisitante(), post.Id, raiz.Id, "Resposta da raiz");
         await ComentarAsync(ClienteVisitante(), post.Id, "Segunda raiz");
 
-        // Anônimo: listar não pede token.
         var pagina = await factory.CreateClient()
             .GetFromJsonAsync<Pagina<ComentarioListaResponse>>($"/api/v1/posts/{post.Id}/comentarios");
 
@@ -150,7 +146,7 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         Assert.Equal("Primeira raiz", primeira.Conteudo);
         Assert.Equal("Resposta da raiz", Assert.Single(primeira.Respostas).Conteudo);
         Assert.Empty(pagina.Items[1].Respostas);
-        Assert.NotEqual(default, primeira.DataCriacao);   // agora sim: veio do banco
+        Assert.NotEqual(default, primeira.DataCriacao);
     }
 
     [Fact]
@@ -175,7 +171,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         Assert.Equal(1, tentativa!.TotalItems);
         Assert.DoesNotContain(tentativa.Items, c => c.Id == oculto.Id);
 
-        // O que ESTÁ no mapper funciona normalmente.
         var porAutor = await anonimo.GetFromJsonAsync<Pagina<ComentarioListaResponse>>(
             $"/api/v1/posts/{post.Id}/comentarios?filter=autor=Ninguém&pageSize=1");
 
@@ -350,7 +345,6 @@ public class ComentariosTests(PensaComigoApiFactory factory) : IClassFixture<Pen
         return client;
     }
 
-    /// <summary>Cliente com o JWT de um usuário específico — para dizer "este é o dono do post".</summary>
     private HttpClient ClienteDe(Usuario usuario)
     {
         using var scope = factory.Services.CreateScope();

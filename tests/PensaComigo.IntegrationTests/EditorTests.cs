@@ -14,7 +14,6 @@ using PensaComigo.Shared.Erros;
 
 namespace PensaComigo.IntegrationTests;
 
-/// <summary>Issues #26–#32: dek, moods, etapas, agendamento, GET por id sem view e DELETE de tag.</summary>
 public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     [Fact]
@@ -40,7 +39,6 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
             etapaId = etapa.Id,
         });
 
-        // GET por id (autenticado): devolve os campos novos e NÃO conta visualização.
         var detalhe = await client.GetFromJsonAsync<PostDetalheResponse>($"/api/v1/posts/id/{criado.Id}");
         Assert.Equal("Uma frase curta que resume sem entregar.", detalhe!.Dek);
         Assert.Equal(2, detalhe.Moods.Count);
@@ -51,7 +49,6 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
         var db = scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>();
         Assert.Equal(0, (await db.Posts.AsNoTracking().FirstAsync(p => p.Id == criado.Id)).QtdVisualizacoes);
 
-        // Sem token → 401; o feed continua trazendo o dek no resumo.
         Assert.Equal(HttpStatusCode.Unauthorized,
             (await factory.CreateClient().GetAsync($"/api/v1/posts/id/{criado.Id}")).StatusCode);
     }
@@ -82,7 +79,6 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
         Assert.Equal(StatusPost.Rascunho, rascunho!.Status);
         Assert.Equal(publicado.DataPublicacao, rascunho.DataPublicacao);
 
-        // E o público deixa de enxergar.
         Assert.Equal(HttpStatusCode.NotFound,
             (await factory.CreateClient().GetAsync($"/api/v1/posts/{criado.Slug}")).StatusCode);
     }
@@ -121,7 +117,6 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
             .GetFromJsonAsync<Pagina<PostResumoResponse>>($"/api/v1/posts?filter=titulo=*{marca}");
         Assert.Equal(0, doPublico!.TotalItems);
 
-        // Slug direto também é 404 pro público enquanto a hora não chega.
         Assert.Equal(HttpStatusCode.NotFound,
             (await factory.CreateClient().GetAsync($"/api/v1/posts/{criado.Slug}")).StatusCode);
 
@@ -177,16 +172,13 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
     {
         var client = await ClienteAutenticadoAsync();
 
-        // Sem token → 401.
         Assert.Equal(HttpStatusCode.Unauthorized,
             (await factory.CreateClient().DeleteAsync($"/api/v1/tags/{Guid.NewGuid()}")).StatusCode);
 
-        // Tag livre: 204 e some da listagem.
         var livre = await CriarTagAsync(client, $"Descartável {Guid.NewGuid():N}");
         Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/api/v1/tags/{livre}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync($"/api/v1/tags/{livre}")).StatusCode);
 
-        // Tag vinculada a post: bloqueia com 422 e informa a contagem.
         var emUso = await CriarTagAsync(client, $"Em uso {Guid.NewGuid():N}");
         await CriarPostAsync(client, $"Post que usa a tag {Guid.NewGuid():N}", tagId: emUso);
 
@@ -195,8 +187,6 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
         var erro = await bloqueio.Content.ReadFromJsonAsync<RespostaErro>();
         Assert.Contains("1 post", erro!.Message);
     }
-
-    // ---- helpers ----
 
     private static async Task<PostResponse> CriarPostAsync(
         HttpClient client, string titulo, Guid? tagId = null, object? corpoExtra = null)

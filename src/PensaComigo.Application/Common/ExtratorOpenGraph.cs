@@ -3,8 +3,7 @@ using PensaComigo.Application.Links;
 
 namespace PensaComigo.Application.Common;
 
-/// <summary>Função pura: HTML → metadados Open Graph, com fallback pra &lt;title&gt; e
-/// meta description. AngleSharp já vem de carona com o HtmlSanitizer.</summary>
+/// <summary>AngleSharp já vem de carona com o HtmlSanitizer.</summary>
 public static class ExtratorOpenGraph
 {
     public static LinkPreviewResponse Extrair(string url, string html)

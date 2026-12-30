@@ -53,7 +53,6 @@ public abstract class PostEscritaValidator<T> : AbstractValidator<T> where T : I
             .GreaterThan(_ => relogio.GetUtcNow().UtcDateTime).WithMessage("DataPublicacao do agendamento precisa ser futura.")
             .When(c => c.Status == StatusPost.Agendado);
 
-        // RuleForEach: a mesma regra em cada item da lista, com índice no erro (Conteudo[2]).
         RuleForEach(c => c.Conteudo)
             .Must(Coerente)
             .WithMessage("Bloco incompleto: cada tipo exige o seu campo (texto→html, imagem→path, link→url).");

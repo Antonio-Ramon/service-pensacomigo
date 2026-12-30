@@ -79,7 +79,6 @@ builder.Services.AddPersistence(builder.Configuration);
 // Impls dos seams de auth (Fatia 10). Ficam no host: dependem de config e de libs externas
 // que a Application não pode conhecer. O teste de integração troca IGoogleTokenValidator por fake.
 builder.Services.AddScoped<IGoogleTokenValidator, GoogleTokenValidator>();
-// Troca do code pelo id_token no fluxo conduzido pelo backend (issue #17).
 builder.Services.AddHttpClient<IGoogleCodeExchanger, GoogleCodeExchanger>();
 
 // Preview de link (issue #21): redirects manuais (guarda de SSRF por salto), timeout curto.
@@ -170,7 +169,6 @@ builder.Services.AddCors(opcoes => opcoes.AddDefaultPolicy(p => p
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// Valida o JWT PRÓPRIO (emitido no login da Fatia 02), chave simétrica via user-secrets.
 var jwt = builder.Configuration.GetSection("Jwt");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -223,7 +221,6 @@ builder.Services.AddAuthorization(opcoes =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    // Botão "Authorize": manda o Bearer token nas rotas [Authorize].
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -245,7 +242,6 @@ app.UseExceptionHandler();
 
 // Publicado também em produção: a API é aberta e o Swagger é a documentação dela.
 app.UseSwagger();
-// Já abre em modo editável: sem precisar clicar em "Try it out" a cada endpoint.
 app.UseSwaggerUI(ui => ui.EnableTryItOutByDefault());
 
 // Em dev o front (Node) rejeita o dev-cert self-signed: sem redirect, http://localhost:5001 serve direto.

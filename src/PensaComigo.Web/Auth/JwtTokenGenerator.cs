@@ -8,8 +8,8 @@ using PensaComigo.Domain.Entities;
 namespace PensaComigo.Web.Auth;
 
 /// <summary>
-/// Impl real do seam da Fatia 9. Emite o JWT PRÓPRIO com a MESMA chave/issuer/audience
-/// que o <c>Program.cs</c> valida desde a Fatia 7 — assina aqui, valida lá.
+/// Emite o JWT PRÓPRIO com a MESMA chave/issuer/audience
+/// que o <c>Program.cs</c> valida — assina aqui, valida lá.
 /// </summary>
 public class JwtTokenGenerator(IConfiguration config) : IJwtTokenGenerator
 {
@@ -19,7 +19,6 @@ public class JwtTokenGenerator(IConfiguration config) : IJwtTokenGenerator
         var chave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Key"]!));
         var credenciais = new SigningCredentials(chave, SecurityAlgorithms.HmacSha256);
 
-        // Claims = o que o app confia sobre o portador do token. Lidas via User na Fatia 11.
         Claim[] claims =
         [
             new(JwtRegisteredClaimNames.Sub, usuario.Id.ToString()),

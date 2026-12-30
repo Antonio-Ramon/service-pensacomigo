@@ -24,7 +24,6 @@ public class CriarComentarioCommandValidator : AbstractValidator<CriarComentario
             .Must(texto => !FiltroPalavrao.Contem(texto))
             .WithMessage("Revise seu comentário: ele contém termos não permitidos.");
 
-        // Também vale pro nome: ninguém assina "Fulano <palavrão>".
         RuleFor(c => c.Autor)
             .Must(nome => !FiltroPalavrao.Contem(nome ?? string.Empty))
             .WithMessage("Revise o nome: ele contém termos não permitidos.");

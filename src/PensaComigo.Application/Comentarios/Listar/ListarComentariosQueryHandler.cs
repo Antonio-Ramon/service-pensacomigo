@@ -4,8 +4,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Comentarios.Listar;
 
-/// <summary>Sem regra: pede a página de raízes ao repo e projeta pra árvore rasa.
-/// A única conta é marcar quem comentou sendo o dono do post — daí o id do autor.</summary>
 public class ListarComentariosQueryHandler(IComentarioRepository comentarios, IPostRepository posts)
     : IRequestHandler<ListarComentariosQuery, Pagina<ComentarioListaResponse>>
 {

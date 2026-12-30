@@ -142,7 +142,6 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
         db.Posts.Include(p => p.Tags)
                 .FirstOrDefaultAsync(p => p.Id == id, ct);
 
-    // Só rastreia. O SaveChanges fica pro UnitOfWorkBehavior (Fatia 5).
     public async Task AdicionarAsync(Post post, CancellationToken ct = default) =>
         await db.Posts.AddAsync(post, ct);
 

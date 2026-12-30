@@ -3,11 +3,6 @@ using MediatR;
 
 namespace PensaComigo.Application.Behaviors;
 
-/// <summary>
-/// Roda todos os validators FluentValidation registrados para o request.
-/// Falhou → lança ValidationException (traduzida a 422 pelo middleware da Fatia 6).
-/// Sem validator registrado, passa direto.
-/// </summary>
 public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse> where TRequest : notnull
 {

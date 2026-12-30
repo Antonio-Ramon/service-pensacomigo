@@ -23,7 +23,6 @@ public class ComentarioConfiguration : IEntityTypeConfiguration<Comentario>
         builder.HasIndex(c => c.PostId);
         builder.HasIndex(c => c.ParentId);
 
-        // 1:N — comentário pertence a um Post (cascade delete)
         builder.HasOne(c => c.Post)
                .WithMany(p => p.Comentarios)
                .HasForeignKey(c => c.PostId)
@@ -36,7 +35,6 @@ public class ComentarioConfiguration : IEntityTypeConfiguration<Comentario>
                .HasForeignKey(c => c.UsuarioId)
                .OnDelete(DeleteBehavior.SetNull);
 
-        // Auto-referência — resposta aponta para o comentário pai
         builder.HasOne(c => c.Parent)
                .WithMany(c => c.Respostas)
                .HasForeignKey(c => c.ParentId)

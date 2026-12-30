@@ -16,7 +16,6 @@ public class LikeConfiguration : IEntityTypeConfiguration<Like>
         builder.Property(l => l.ViewerHash).HasColumnName("viewer_hash").IsRequired();
         builder.Property(l => l.DataCriacao).HasColumnName("data_criacao").HasDefaultValueSql("now()");
 
-        // Impede curtida duplicada do mesmo visitante no mesmo post
         builder.HasIndex(l => new { l.PostId, l.ViewerHash }).IsUnique();
 
         builder.HasOne(l => l.Post)

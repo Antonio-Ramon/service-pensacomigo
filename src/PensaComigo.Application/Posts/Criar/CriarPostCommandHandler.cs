@@ -8,10 +8,6 @@ using PensaComigo.Domain.Repositories;
 
 namespace PensaComigo.Application.Posts.Criar;
 
-/// <summary>
-/// Impureim sandwich: lê (slugs ocupados + tags), decide com funções puras
-/// (slug e tempo de leitura), grava. Quem commita é o UnitOfWorkBehavior.
-/// </summary>
 public class CriarPostCommandHandler(
     IPostRepository posts, ITagRepository tags, IEtapaRepository etapas, FilaDeEventos eventos, TimeProvider relogio)
     : IRequestHandler<CriarPostCommand, PostResponse>

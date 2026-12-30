@@ -5,7 +5,6 @@ using PensaComigo.Domain.ValueObjects;
 
 namespace PensaComigo.Application.Posts;
 
-/// <summary>Post aberto: o resumo + o corpo (blocos) + autor e tags.</summary>
 public record PostDetalheResponse(
     Guid Id,
     string Titulo,

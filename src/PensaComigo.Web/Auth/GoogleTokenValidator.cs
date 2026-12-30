@@ -5,7 +5,7 @@ using PensaComigo.Domain.Exceptions;
 namespace PensaComigo.Web.Auth;
 
 /// <summary>
-/// Impl real do seam da Fatia 9. A lib do Google confere a assinatura do idToken
+/// A lib do Google confere a assinatura do idToken
 /// contra as chaves públicas do Google e valida que o <c>aud</c> é o nosso ClientId.
 /// A Application nunca vê esta lib — é por isso que o seam existe.
 /// </summary>

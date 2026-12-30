@@ -3,7 +3,6 @@ using PensaComigo.Application.Common;
 
 namespace PensaComigo.Application.Tags.Criar;
 
-/// <summary>Achado pelo ValidationBehavior (Fatia 5); roda antes do handler, falha → 422.</summary>
 public class CriarTagCommandValidator : AbstractValidator<CriarTagCommand>
 {
     public CriarTagCommandValidator()
