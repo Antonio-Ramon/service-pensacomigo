@@ -1,6 +1,9 @@
 # HARD RULES de analisador. Triagem e motivos em docs/regras-hard.md.
 root = true
 
+[*]
+end_of_line = lf
+
 [*.cs]
 dotnet_diagnostic.CA1001.severity = error
 dotnet_diagnostic.CA1810.severity = error

@@ -25,15 +25,11 @@ Clean Architecture, CQRS com MediatR, uma pasta por caso de uso. Teste: `Arquite
 | `Web` não usa repositório, `IUnitOfWork` nem `DbContext` | nenhum |
 | Uma fatia não importa outra (`Behaviors`, `Common`, `Messaging` e `Storage` são de todas) | `Posts` para `Tags` e `Etapas`; `Autores` para `Posts` |
 | Só o pipeline grava no banco | contadores em `PostRepository`, fora da transação |
-| Contador fora da transação não ganha novos usos | curtir, descurtir, abrir post |
+| Escrita direta de contador não ganha novos usos | curtir, descurtir, abrir post |
 | Entidade não ganha `set` público | 57 propriedades |
 | Nenhum diagnóstico suprimido | nenhum |
 
 **Alvo, ainda não é o estado:** entidades que só mudam por método próprio. O `CLAUDE.md` descreve o atual (POCO).
-
-## Defeito conhecido e adiado
-
-Descurtidas simultâneas do mesmo visitante zeram o contador (reproduzido: 0 com 2 curtidas reais). A rota é pública. Correção adiada por decisão do dono em 2026-12-29.
 
 ## Quanto está travado
 

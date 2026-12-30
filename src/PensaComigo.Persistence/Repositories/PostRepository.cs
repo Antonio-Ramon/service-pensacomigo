@@ -24,6 +24,7 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
     /// nada fora daqui é filtrável, por mais que o cliente peça.</summary>
     private static readonly IGridifyMapper<Post> Mapper = new GridifyMapper<Post>()
         // unaccent() na coluna + termo sem acento no C#: "oracao" acha "oração" (issue #30).
+        .AddMap("id", p => p.Id)
         .AddMap("titulo", p => EF.Functions.Unaccent(p.Titulo), v => Textos.RemoverAcentos(v))
         .AddMap("slug", p => p.Slug)
         .AddMap("autor", p => p.Autor.Nome)
@@ -31,20 +32,21 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
         .AddMap("mood", p => p.Moods.Select(m => m), v => Enum.Parse<Domain.Enums.Mood>(v, true))
         .AddMap("etapa", p => (int?)p.Etapa!.Numero)
         .AddMap("dataCriacao", p => p.DataCriacao)
-        .AddMap("dataPublicacao", p => p.DataPublicacao)
+        .AddMap("dataPublicacao", p => p.DataPrimeiraPublicacao ?? p.DataPublicacao)
         .AddMap("status", p => p.Status, v => Enum.Parse<Domain.Enums.StatusPost>(v, true));
 
-    public async Task<Pagina<Post>> ListarAsync(IGridifyQuery consulta, bool incluirRascunhos = false, CancellationToken ct = default)
+    public async Task<Pagina<Post>> ListarAsync(IGridifyQuery consulta, Guid? leitorId = null, CancellationToken ct = default)
     {
         // Feed ordena pela data de PUBLICAÇÃO: rascunho antigo publicado hoje sobe pro topo.
         // ponytail: DESC no Postgres põe NULL (rascunho) primeiro na listagem do autor — aceitável.
-        if (string.IsNullOrWhiteSpace(consulta.OrderBy)) consulta.OrderBy = "dataPublicacao desc";
+        consulta.Limitar("dataPublicacao desc");
 
         // Público vê publicado E agendado cuja hora já chegou — publicação resolvida na
         // consulta, sem job de fundo (issue #29).
-        var fonte = incluirRascunhos
-            ? db.Posts
-            : db.Posts.Where(FluxoDoPost.NoAr(relogio.GetUtcNow().UtcDateTime));
+        var agora = relogio.GetUtcNow().UtcDateTime;
+        var fonte = db.Posts.Where(leitorId is Guid leitor
+            ? FluxoDoPost.NoArOuDoAutor(agora, leitor)
+            : FluxoDoPost.NoAr(agora));
 
         var (total, query) = await fonte.AsNoTracking().GridifyQueryableAsync(consulta, Mapper, ct);
 
@@ -64,6 +66,7 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
             p.DataCriacao,
             p.Status,
             p.DataPublicacao,
+            p.DataPrimeiraPublicacao,
             p.Moods,
             p.Etapa,
             Autor = new { p.Autor.Id, p.Autor.Nome, p.Autor.ImagemUrl },
@@ -82,7 +85,7 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
             QtdVisualizacoes = l.QtdVisualizacoes,
             DataCriacao = l.DataCriacao,
             Status = l.Status,
-            DataPublicacao = l.DataPublicacao,
+            DataPublicacao = FluxoDoPost.DataExibida(l.Status, l.DataPublicacao, l.DataPrimeiraPublicacao, agora),
             Moods = l.Moods,
             Etapa = l.Etapa,
             Autor = new Usuario { Id = l.Autor.Id, Nome = l.Autor.Nome, ImagemUrl = l.Autor.ImagemUrl },
@@ -119,6 +122,9 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
     // vazia = nenhuma linha casou). Interpolação em FormattableString vira parâmetro, não concat.
     public async Task<int?> AjustarCurtidasAsync(Guid id, int delta, CancellationToken ct = default)
     {
+        if (db.Database.CurrentTransaction is null)
+            await db.Database.BeginTransactionAsync(ct);
+
         var atualizado = await db.Database.SqlQuery<int>(
             $"""
             UPDATE posts SET qtd_curtidas = qtd_curtidas + {delta}

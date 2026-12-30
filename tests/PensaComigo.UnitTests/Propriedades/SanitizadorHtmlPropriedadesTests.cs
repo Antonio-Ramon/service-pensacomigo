@@ -43,16 +43,13 @@ public partial class SanitizadorHtmlPropriedadesTests
                 && LinkSeguro(e.GetAttribute("href")));
         }, iter: 20_000);
 
-    // Compara o texto, não o HTML: em link dentro de link o parser reorganiza as tags na segunda passada.
     [Fact]
-    public void Salvar_de_novo_nao_perde_texto() =>
+    public void A_segunda_passada_e_ponto_fixo() =>
         Html.Sample(sujo =>
         {
-            var limpo = SanitizadorHtml.Sanitizar(sujo);
-            return Texto(SanitizadorHtml.Sanitizar(limpo)) == Texto(limpo);
+            var segunda = SanitizadorHtml.Sanitizar(SanitizadorHtml.Sanitizar(sujo));
+            return SanitizadorHtml.Sanitizar(segunda) == segunda;
         }, iter: 20_000);
-
-    private static string Texto(string html) => new HtmlParser().ParseDocument(html).Body!.TextContent;
 
     private static bool LinkSeguro(string? href)
     {

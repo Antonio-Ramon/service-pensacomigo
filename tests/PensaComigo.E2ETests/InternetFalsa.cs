@@ -15,6 +15,9 @@ public sealed class InternetFalsa : IAsyncDisposable
     // IP público literal: passa pela guarda de SSRF real sem consultar DNS.
     public const string Artigo = "http://8.8.8.8/artigo";
 
+    public const string Lento = "http://8.8.8.8/lento";
+    public const string Cortado = "http://8.8.8.8/cortado";
+
     private readonly ConcurrentQueue<string> _semCadastro = new();
     private readonly WebApplication _app;
 
@@ -44,6 +47,12 @@ public sealed class InternetFalsa : IAsyncDisposable
     private Task ResponderAsync(HttpContext ctx)
     {
         var destino = $"{ctx.Request.Method} {ctx.Request.Scheme}://{ctx.Request.Host}{ctx.Request.Path}";
+        if (destino == $"GET {Lento}")
+            return Task.Delay(TimeSpan.FromSeconds(8), ctx.RequestAborted);
+
+        if (destino == $"GET {Cortado}")
+            return CortarAsync(ctx);
+
         if (destino == $"GET {Artigo}")
         {
             ctx.Response.ContentType = "text/html; charset=utf-8";
@@ -58,6 +67,15 @@ public sealed class InternetFalsa : IAsyncDisposable
         _semCadastro.Enqueue(destino);
         ctx.Response.StatusCode = StatusCodes.Status501NotImplemented;
         return Task.CompletedTask;
+    }
+
+    private static async Task CortarAsync(HttpContext ctx)
+    {
+        ctx.Response.ContentType = "text/html";
+        ctx.Response.ContentLength = 1000;
+        await ctx.Response.WriteAsync("<html>");
+        await ctx.Response.Body.FlushAsync();
+        ctx.Abort();
     }
 
     public ValueTask DisposeAsync() => _app.DisposeAsync();

@@ -28,9 +28,10 @@ stateDiagram-v2
     Agendado --> Publicado: Publicar / PostPublicado
     Agendado --> [*]: Deletar / PostRemovido
     Agendado --> AgendadoVencido: VencerData
-    AgendadoVencido --> Rascunho: SalvarRascunho
-    AgendadoVencido --> Agendado: Agendar
-    AgendadoVencido --> Publicado: Publicar / PostPublicado
+    AgendadoVencido --> Rascunho: SalvarRascunho / PostRemovido
+    AgendadoVencido --> Agendado: Agendar / PostRemovido
+    AgendadoVencido --> AgendadoVencido: ManterAgendamento
+    AgendadoVencido --> Publicado: Publicar
     AgendadoVencido --> [*]: Deletar / PostRemovido
     Publicado --> Rascunho: SalvarRascunho / PostRemovido
     Publicado --> Agendado: Agendar / PostRemovido
@@ -41,20 +42,15 @@ stateDiagram-v2
 ## O que o diagrama não mostra
 
 - **Estado calculado.** O banco guarda `Status` (três valores) e `DataPublicacao`. `AgendadoVencido` é `Agendado` com data que já chegou, decidido na leitura. Nenhum job roda `VencerData`.
-- **A data.** Publicar carimba agora se a data está vazia ou é futura; senão mantém a que existe. Agendar grava a escolhida. Rascunho mantém a que tinha. Regra em `FluxoDoPost.DataAposSalvar`.
-- **As guardas.** Só o autor edita e deleta (404 para os outros). Agendar exige data futura (`PostEscritaValidator`).
+- **A data.** A primeira publicação é gravada em `data_primeira_publicacao` quando o post já publicado é salvo de novo. Publicar usa essa data ou carimba agora. Agendar grava a data escolhida em `DataPublicacao`; quando ela vence, a API exibe e ordena pela primeira, se existir. Rascunho fica só com a primeira: agendamento desistido não deixa data. Regra em `FluxoDoPost.DataAposSalvar`.
+- **As guardas.** Só o autor edita e deleta (404 para os outros). Agendar exige data futura (`CriarPostCommandValidator` e `EditarPostCommandHandler`); um `AgendadoVencido` salvo com a mesma data, ou sem data, é `ManterAgendamento` e segue no ar.
 
 ## Transições estranhas, mantidas como estão
 
 A tabela descreve o que o código já fazia. Decisão do dono:
 
 1. **Agendado que vence não anuncia.** O post entra no ar e o feed aberto não fica sabendo.
-2. **`AgendadoVencido` para `Rascunho` ou `Agendado` não anuncia `PostRemovido`.** O post sai do ar e quem está lendo não é avisado. De `Publicado`, avisa.
-3. **`AgendadoVencido` para `Publicado` anuncia `PostPublicado`** de um post que já estava no ar.
-4. **Editar um `AgendadoVencido` mantendo o status exige data futura**, o que tira o post do ar. Para corrigir uma vírgula, só publicando (item 3).
-5. **Deletar `Rascunho` ou `Agendado` anuncia `PostRemovido`** com o slug a todos os conectados, de um post que não está no ar (pode já ter estado, se voltou a `Rascunho` ou `Agendado`).
-6. **`Publicado` para `Agendado` troca a data da primeira publicação**, que o resto do código trata como congelada.
-7. **Rascunho guarda a data de um agendamento desistido.** Publicado depois dessa data, o post estreia no feed com a data antiga, fora do topo.
+2. **Deletar `Rascunho` ou `Agendado` anuncia `PostRemovido`** com o slug a todos os conectados, de um post que não está no ar (pode já ter estado, se voltou a `Rascunho` ou `Agendado`).
 
 Fora da tabela, no mesmo assunto: curtir e comentar só conferem se o post existe, não se está no ar.
 

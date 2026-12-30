@@ -14,25 +14,26 @@ dotnet test tests/PensaComigo.IntegrationTests --filter "FullyQualifiedName~Cont
 | Handlers de curtir, descurtir, editar e deletar | código de produção |
 | `UnitOfWorkBehavior` e a tabela `FluxoDoPost` | código de produção |
 | Banco: índice único, `UPDATE` atômico, trava de linha, colunas que o EF grava | **modelo**, nos testes. Os repositórios de `Persistence` não rodam |
-| Relógio e validadores | relógio falso; validador não roda |
+| Relógio e validadores | relógio falso; validador não roda. A exigência de data futura ao editar está no handler, então essa roda |
 
 ## Resultado
 
-| Regra | Desenho atual | Candidato a correção |
+| Regra | Sem a correção (variante mantida no verificador) | Código de hoje |
 |---|---|---|
-| O contador é o número de curtidas | **Falha** quando o mesmo visitante faz dois pedidos iguais ao mesmo tempo. Descurtir em dobro desconta 2; curtir em dobro soma 2. O segundo pedido recebe 409, mas o contador já mudou | Contador e commit na mesma transação: passa |
-| `Publicado` nunca tem data futura | **Falha** com reagendar e publicar ao mesmo tempo | Token de concorrência na linha do post: passa |
-| O feed avisado concorda com o status | **Falha** com publicar junto de reagendar ou salvar rascunho: o post sai do ar e o último aviso foi "publicado" | O mesmo token: passa |
+| O contador é o número de curtidas | **Falha** quando o mesmo visitante faz dois pedidos iguais ao mesmo tempo | Contador e `Like` na mesma transação: passa |
+| `Publicado` nunca tem data futura | **Falha** com reagendar e publicar ao mesmo tempo | `DataAtualizacao` como token de concorrência: passa, o segundo recebe 409 |
+| O feed avisado concorda com o status | **Falha** com duas edições simultâneas | O mesmo token: passa |
 
-Os três primeiros casos (descurtir, curtir e a data futura) foram repetidos passo a passo na API com Postgres real, com o mesmo resultado. O do feed, não.
+Os casos de curtir, descurtir e data futura são repetidos na API com Postgres real. O do feed, não.
 
-São achados conhecidos: nada foi corrigido. Escolher a correção é decisão do dono.
+A variante sem correção fica nos testes: ela prova que o verificador ainda enxerga o defeito.
 
 ## O que isto não prova
 
 - **Que o Postgres é como o modelo.** Só os três casos acima foram conferidos no banco real. A espera pela trava, de que o candidato das curtidas depende, vem da [documentação](https://www.postgresql.org/docs/16/transaction-iso.html) (READ COMMITTED).
-- **Que os candidatos funcionam em produção.** Eles não existem no código. O das curtidas foi montado uma vez numa cópia descartável e o contador ficou certo nos dois casos em Postgres real. Com o `Status` como token, na mesma cópia, o segundo pedido do caso da data futura recebeu 409; uma versão da linha inteira, que é o que o modelo aprova, não foi testada no banco.
-- **Mais pedidos do que os explorados.** Curtidas: 2 pedidos no desenho atual, 3 no candidato, 2 visitantes. Post: 2 pedidos do autor mais o relógio. Mais pedidos **simultâneos** do que isso é extrapolação. Rodadas uma depois da outra só estão cobertas no post com o candidato: nele, todo começo válido termina num começo válido. No desenho atual isso vale fora dos achados conhecidos: eles terminam com data futura num `Publicado` ou com o feed discordando do status, e o modelo não explora o que vem depois.
+- **O feed quando um agendado entra no ar pelo relógio.** Nenhum aviso sai nessa hora, e o modelo não cobra o feed nas rodadas em que isso acontece.
+- **Mais pedidos do que os explorados.** Curtidas: 2 pedidos sem transação, 3 com ela, 2 visitantes. Post: 2 pedidos do autor mais o relógio. Mais pedidos **simultâneos** do que isso é extrapolação. Rodadas uma depois da outra só estão cobertas no post com o token: nele, todo começo válido termina num começo válido.
+- **A data da primeira publicação.** O modelo não guarda `data_primeira_publicacao`: todo pedido a lê vazia. E o pedido de agendar escolhe uma data que o relógio do modelo nunca alcança.
 - **A ordem de entrega dos avisos.** O modelo avisa junto do commit. Na API o aviso sai depois, e dois avisos podem chegar trocados. O token de concorrência não resolve isso.
 - **Curtir ou descurtir enquanto o post é deletado**, queda do processo ou da conexão no meio, e os outros campos do post (título, blocos, tags).
 

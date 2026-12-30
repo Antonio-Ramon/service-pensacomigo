@@ -21,13 +21,8 @@ public class CurtidasFormalTests
     private static readonly string[] Pedidos = ["curtir A", "descurtir A", "curtir B", "descurtir B"];
     private static readonly string[] Inicios = ["", "A", "B", "AB"];
 
-    /// <summary>
-    /// Achado conhecido, adiado pelo dono: mesmo visitante, dois pedidos iguais ao mesmo tempo.
-    /// Corrigiu no handler? Esta lista encolhe; se ela crescer, surgiu uma corrida nova. Corrigiu só no
-    /// banco? Quem avisa é <c>ContraexemplosTests</c>; atualize <see cref="Banco"/> à mão.
-    /// </summary>
     [Fact]
-    public void Desenho_atual_so_erra_nas_corridas_conhecidas()
+    public void Sem_transacao_o_contador_erra_nestas_corridas()
     {
         // Trocar A por B não muda nada, então o primeiro pedido é sempre de A.
         var achados =
@@ -52,10 +47,6 @@ public class CurtidasFormalTests
             + "2: ajusta o contador > 2: commit > 2: a curtida já sumiu",
             Explorar("AB", transacao: false, "descurtir A", "descurtir A").Violacoes["contador 0, curtidas 1"]);
 
-    /// <summary>
-    /// Desenho candidato, o que o comentário do <see cref="CurtirPostCommandHandler"/> sugere: os mesmos
-    /// handlers, com o UPDATE do contador e o commit na mesma transação.
-    /// </summary>
     [Fact]
     public void Desenho_com_transacao_acerta_em_todas_as_ordens()
     {

@@ -10,7 +10,7 @@ public class ListarPostsQueryHandler(IPostRepository posts)
 {
     public async Task<Pagina<PostResumoResponse>> Handle(ListarPostsQuery q, CancellationToken ct)
     {
-        var pagina = await posts.ListarAsync(q, q.IncluirRascunhos, ct);
+        var pagina = await posts.ListarAsync(q, q.LeitorId, ct);
 
         return new Pagina<PostResumoResponse>(
             pagina.Items.Select(p => new PostResumoResponse(

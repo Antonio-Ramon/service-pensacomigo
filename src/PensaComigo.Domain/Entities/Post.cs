@@ -30,8 +30,11 @@ public class Post
 
     public StatusPost Status { get; set; }
 
-    // Congela na PRIMEIRA publicação (republicar não muda) — é a data que o feed ordena.
     public DateTime? DataPublicacao { get; set; }
+
+    public DateTime? DataPrimeiraPublicacao { get; private set; }
+
+    public void RegistrarPrimeiraPublicacao(DateTime? data) => DataPrimeiraPublicacao ??= data;
 
     public DateTime DataCriacao { get; set; }
     public DateTime DataAtualizacao { get; set; }

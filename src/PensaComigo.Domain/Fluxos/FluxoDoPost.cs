@@ -9,7 +9,7 @@ namespace PensaComigo.Domain.Fluxos;
 public enum EstadoPost { Rascunho, Agendado, AgendadoVencido, Publicado }
 
 /// <summary><c>VencerData</c> não é comando: ninguém o executa, é o relógio passando da data.</summary>
-public enum EventoPost { SalvarRascunho, Agendar, Publicar, Deletar, VencerData }
+public enum EventoPost { SalvarRascunho, Agendar, ManterAgendamento, Publicar, Deletar, VencerData }
 
 /// <summary>O que o feed ouve quando a transição acontece.</summary>
 public enum AnuncioPost { Nenhum, PostPublicado, PostRemovido }
@@ -41,9 +41,10 @@ public static class FluxoDoPost
         new(EstadoPost.Agendado, EventoPost.Deletar, null, AnuncioPost.PostRemovido),
         new(EstadoPost.Agendado, EventoPost.VencerData, EstadoPost.AgendadoVencido, AnuncioPost.Nenhum),
 
-        new(EstadoPost.AgendadoVencido, EventoPost.SalvarRascunho, EstadoPost.Rascunho, AnuncioPost.Nenhum),
-        new(EstadoPost.AgendadoVencido, EventoPost.Agendar, EstadoPost.Agendado, AnuncioPost.Nenhum),
-        new(EstadoPost.AgendadoVencido, EventoPost.Publicar, EstadoPost.Publicado, AnuncioPost.PostPublicado),
+        new(EstadoPost.AgendadoVencido, EventoPost.SalvarRascunho, EstadoPost.Rascunho, AnuncioPost.PostRemovido),
+        new(EstadoPost.AgendadoVencido, EventoPost.Agendar, EstadoPost.Agendado, AnuncioPost.PostRemovido),
+        new(EstadoPost.AgendadoVencido, EventoPost.ManterAgendamento, EstadoPost.AgendadoVencido, AnuncioPost.Nenhum),
+        new(EstadoPost.AgendadoVencido, EventoPost.Publicar, EstadoPost.Publicado, AnuncioPost.Nenhum),
         new(EstadoPost.AgendadoVencido, EventoPost.Deletar, null, AnuncioPost.PostRemovido),
 
         new(EstadoPost.Publicado, EventoPost.SalvarRascunho, EstadoPost.Rascunho, AnuncioPost.PostRemovido),
@@ -70,6 +71,9 @@ public static class FluxoDoPost
     public static Expression<Func<Post, bool>> NoAr(DateTime agora) =>
         p => p.Status == StatusPost.Publicado || (p.Status == StatusPost.Agendado && p.DataPublicacao <= agora);
 
+    public static Expression<Func<Post, bool>> NoArOuDoAutor(DateTime agora, Guid autorId) =>
+        p => p.AutorId == autorId || p.Status == StatusPost.Publicado || (p.Status == StatusPost.Agendado && p.DataPublicacao <= agora);
+
     public static EventoPost AoSalvarComo(StatusPost pedido) => pedido switch
     {
         StatusPost.Rascunho => EventoPost.SalvarRascunho,
@@ -77,6 +81,12 @@ public static class FluxoDoPost
         StatusPost.Publicado => EventoPost.Publicar,
         _ => throw new ArgumentOutOfRangeException(nameof(pedido), pedido, "Status inválido."),
     };
+
+    public static EventoPost AoEditar(EstadoPost de, StatusPost pedido, DateTime? exibida, DateTime? escolhida) =>
+        de == EstadoPost.AgendadoVencido && pedido == StatusPost.Agendado
+            && (escolhida is null || (escolhida - exibida)?.Duration() < TimeSpan.FromSeconds(1))
+                ? EventoPost.ManterAgendamento
+                : AoSalvarComo(pedido);
 
     public static StatusPost StatusDe(EstadoPost estado) => estado switch
     {
@@ -86,13 +96,19 @@ public static class FluxoDoPost
     };
 
     /// <summary>
-    /// Publicar congela a data na PRIMEIRA publicação: republicar não reposiciona o post no feed.
-    /// Publicar um agendado ainda futuro carimba agora (a data agendada nunca chegou a valer).
+    /// Publicar congela a data na PRIMEIRA publicação: republicar ou reagendar não reposiciona o post no feed.
     /// </summary>
-    public static DateTime? DataAposSalvar(EventoPost evento, DateTime? atual, DateTime? escolhida, DateTime agora) => evento switch
+    public static DateTime? DataAposSalvar(EventoPost evento, DateTime? atual, DateTime? primeira, DateTime? escolhida, DateTime agora) => evento switch
     {
-        EventoPost.Publicar when atual is null || atual > agora => agora,
+        EventoPost.SalvarRascunho => primeira,
+        EventoPost.Publicar => primeira ?? agora,
         EventoPost.Agendar => escolhida,
         _ => atual,
     };
+
+    public static DateTime? PrimeiraPublicacao(EstadoPost de, DateTime? data, DateTime agora) =>
+        de != EstadoPost.Agendado && data <= agora ? data : null;
+
+    public static DateTime? DataExibida(StatusPost status, DateTime? data, DateTime? primeira, DateTime agora) =>
+        status == StatusPost.Agendado && data <= agora ? primeira ?? data : data;
 }

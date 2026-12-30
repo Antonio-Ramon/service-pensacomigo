@@ -185,6 +185,7 @@ namespace PensaComigo.Persistence.Migrations
                         .HasColumnName("conteudo");
 
                     b.Property<DateTime>("DataAtualizacao")
+                        .IsConcurrencyToken()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("data_atualizacao")
@@ -195,6 +196,10 @@ namespace PensaComigo.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("data_criacao")
                         .HasDefaultValueSql("now()");
+
+                    b.Property<DateTime?>("DataPrimeiraPublicacao")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("data_primeira_publicacao");
 
                     b.Property<DateTime?>("DataPublicacao")
                         .HasColumnType("timestamp with time zone")

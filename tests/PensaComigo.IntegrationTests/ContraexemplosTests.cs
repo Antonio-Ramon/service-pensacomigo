@@ -16,15 +16,11 @@ namespace PensaComigo.IntegrationTests;
 /// <summary>
 /// Os contraexemplos do modelo (<c>tests/PensaComigo.UnitTests/Formal</c>) repetidos passo a passo na API
 /// com Postgres real: provam que o banco do modelo se comporta como o de verdade nesses casos.
-/// <para>
-/// São achados conhecidos: os testes fixam o resultado ERRADO de hoje. Corrigiu o produto? Troque o
-/// esperado pelo certo aqui e encolha a lista do modelo.
-/// </para>
 /// </summary>
 public class ContraexemplosTests(PensaComigoApiFactory factory) : IClassFixture<PensaComigoApiFactory>
 {
     [Fact]
-    public async Task Descurtidas_simultaneas_do_mesmo_visitante_descontam_duas_vezes()
+    public async Task Descurtidas_simultaneas_do_mesmo_visitante_descontam_uma_vez()
     {
         var post = await CriarPostAsync(StatusPost.Publicado, DateTime.UtcNow);
         var url = $"/api/v1/posts/{post}/curtidas";
@@ -39,11 +35,11 @@ public class ContraexemplosTests(PensaComigoApiFactory factory) : IClassFixture<
 
         Assert.Equal(HttpStatusCode.NoContent, noMeio);
         Assert.Equal(HttpStatusCode.Conflict, resp.StatusCode);
-        Assert.Equal((0, 1), await ContadorECurtidasAsync(post)); // certo: (1, 1)
+        Assert.Equal((1, 1), await ContadorECurtidasAsync(post));
     }
 
     [Fact]
-    public async Task Curtidas_simultaneas_do_mesmo_visitante_somam_duas_vezes()
+    public async Task Curtidas_simultaneas_do_mesmo_visitante_somam_uma_vez()
     {
         var post = await CriarPostAsync(StatusPost.Publicado, DateTime.UtcNow);
         var url = $"/api/v1/posts/{post}/curtidas";
@@ -56,11 +52,11 @@ public class ContraexemplosTests(PensaComigoApiFactory factory) : IClassFixture<
 
         Assert.Equal(HttpStatusCode.NoContent, noMeio);
         Assert.Equal(HttpStatusCode.Conflict, resp.StatusCode);
-        Assert.Equal((2, 1), await ContadorECurtidasAsync(post)); // certo: (1, 1)
+        Assert.Equal((1, 1), await ContadorECurtidasAsync(post));
     }
 
     [Fact]
-    public async Task Publicar_durante_um_reagendamento_deixa_publicado_com_data_futura()
+    public async Task Publicar_durante_um_reagendamento_recusa_o_segundo()
     {
         var amanha = DateTime.UtcNow.AddDays(1);
         var post = await CriarPostAsync(StatusPost.Agendado, amanha);
@@ -71,12 +67,51 @@ public class ContraexemplosTests(PensaComigoApiFactory factory) : IClassFixture<
         var resp = await EditarAsync(atrasada, post, StatusPost.Agendado, amanha.AddDays(1));
 
         Assert.Equal(HttpStatusCode.OK, noMeio);
-        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, resp.StatusCode);
 
         using var scope = factory.Services.CreateScope();
         var salvo = await scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.AsNoTracking().FirstAsync(p => p.Id == post);
-        Assert.Equal(StatusPost.Publicado, salvo.Status); // certo: Agendado com esta data, ou 409 para o segundo
-        Assert.True(salvo.DataPublicacao > amanha);
+        Assert.Equal(StatusPost.Publicado, salvo.Status);
+        Assert.True(salvo.DataPublicacao <= DateTime.UtcNow);
+    }
+
+    [Fact]
+    public async Task Oito_descurtidas_simultaneas_do_mesmo_visitante_descontam_uma_vez()
+    {
+        var post = await CriarPostAsync(StatusPost.Publicado, DateTime.UtcNow);
+        var url = $"/api/v1/posts/{post}/curtidas";
+        var visitante = $"teste-{Guid.NewGuid():N}/1.0";
+        foreach (var quem in new[] { visitante, "um/1.0", "dois/1.0", "tres/1.0" })
+            (await Visitante(factory.CreateClient(), quem).PostAsync(url, null)).EnsureSuccessStatusCode();
+
+        var clientes = Enumerable.Range(0, 8).Select(_ => Visitante(factory.CreateClient(), visitante)).ToList();
+        var respostas = await Task.WhenAll(clientes.Select(c => c.DeleteAsync(url)));
+
+        Assert.All(respostas, r => Assert.Contains(r.StatusCode, new[] { HttpStatusCode.NoContent, HttpStatusCode.Conflict }));
+        Assert.Equal((3, 3), await ContadorECurtidasAsync(post));
+    }
+
+    [Fact]
+    public async Task Curtida_e_visualizacao_durante_uma_edicao_nao_geram_conflito()
+    {
+        var post = await CriarPostAsync(StatusPost.Publicado, DateTime.UtcNow);
+        string slug;
+        using (var scope = factory.Services.CreateScope())
+            slug = (await scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.AsNoTracking().FirstAsync(p => p.Id == post)).Slug;
+
+        HttpStatusCode[] noMeio = [];
+        using var atrasada = ApiQuePara("post_tags", async () => noMeio =
+        [
+            (await Visitante(factory.CreateClient(), $"teste-{Guid.NewGuid():N}/1.0").PostAsync($"/api/v1/posts/{post}/curtidas", null)).StatusCode,
+            (await factory.CreateClient().GetAsync($"/api/v1/posts/{slug}")).StatusCode,
+        ]);
+        var resp = await EditarAsync(atrasada, post, StatusPost.Publicado, null);
+
+        Assert.Equal([HttpStatusCode.NoContent, HttpStatusCode.OK], noMeio);
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        using var depois = factory.Services.CreateScope();
+        var salvo = await depois.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.AsNoTracking().FirstAsync(p => p.Id == post);
+        Assert.Equal(("Editado", 1, 1), (salvo.Titulo, salvo.QtdCurtidas, salvo.QtdVisualizacoes));
     }
 
     /// <summary>A mesma API e o mesmo banco, mas parando logo depois da primeira consulta com <paramref name="trecho"/>.</summary>

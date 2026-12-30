@@ -257,6 +257,22 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         Assert.Null(item.DataPublicacao);
     }
 
+    [Theory]
+    [InlineData("Antonio Ramon", "Jessica")]
+    [InlineData("Jessica", "Antonio Ramon")]
+    public async Task Rascunho_de_um_autor_nao_aparece_no_feed_de_outro(string dono, string outro)
+    {
+        var autor = await ClienteAutenticadoAsync(dono);
+        var marca = $"{Guid.NewGuid():N}";
+        await CriarPostAsync(autor, $"Rascunho {marca}", status: 0);
+        var publicado = await CriarPostAsync(autor, $"Publicado {marca}");
+
+        var feed = await (await ClienteAutenticadoAsync(outro)).GetFromJsonAsync<Pagina<PostResumoResponse>>(
+            $"/api/v1/posts?filter=titulo=*{marca}&leitorId={Guid.NewGuid()}");
+
+        Assert.Equal(publicado.Id, Assert.Single(feed!.Items).Id);
+    }
+
     [Fact]
     public async Task Publicar_rascunho_carimba_DataPublicacao_e_republicar_nao_muda()
     {
@@ -283,6 +299,93 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         var depois = (await db.Posts.AsNoTracking().FirstAsync(p => p.Id == rascunho.Id)).DataPublicacao;
         Assert.Equal(publicadoEm, depois);
     }
+
+    [Theory]
+    [InlineData("mesma", HttpStatusCode.OK, HttpStatusCode.OK)]
+    [InlineData("milissegundos", HttpStatusCode.OK, HttpStatusCode.OK)]
+    [InlineData("omitida", HttpStatusCode.OK, HttpStatusCode.OK)]
+    [InlineData("outra passada", HttpStatusCode.UnprocessableEntity, HttpStatusCode.OK)]
+    [InlineData("futura", HttpStatusCode.OK, HttpStatusCode.NotFound)]
+    public async Task Agendado_vencido_aceita_correcao_sem_mudar_a_data(string data, HttpStatusCode edicao, HttpStatusCode leitura)
+    {
+        var autor = await ClienteAutenticadoAsync();
+        var post = await CriarPostAsync(autor, $"Vencido {Guid.NewGuid():N}", status: 0);
+        var vencida = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc).AddTicks(1234560);
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.Where(p => p.Id == post.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, Domain.Enums.StatusPost.Agendado).SetProperty(p => p.DataPublicacao, vencida));
+
+        var resposta = await autor.PutAsJsonAsync($"/api/v1/posts/{post.Id}", new
+        {
+            titulo = "Vírgula corrigida",
+            imagemCapa = "posts/capa.webp",
+            tagIds = Array.Empty<Guid>(),
+            conteudo = new object[] { new { tipo = TipoBloco.Texto, ordem = 1, html = Texto(10) } },
+            status = 2,
+            dataPublicacao = data switch
+            {
+                "mesma" => vencida,
+                "milissegundos" => new DateTime(2026, 1, 1, 12, 0, 0, 123, DateTimeKind.Utc),
+                "omitida" => (DateTime?)null,
+                "outra passada" => vencida.AddDays(-1),
+                _ => DateTime.UtcNow.AddDays(1),
+            },
+        });
+
+        Assert.Equal(edicao, resposta.StatusCode);
+        Assert.Equal(leitura, (await factory.CreateClient().GetAsync($"/api/v1/posts/{post.Slug}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Reagendar_um_publicado_preserva_a_data_da_primeira_publicacao()
+    {
+        var autor = await ClienteAutenticadoAsync();
+        var post = await CriarPostAsync(autor, $"Reagendado {Guid.NewGuid():N}");
+        var primeira = (await ObterAsync(autor, post.Id)).DataPublicacao;
+
+        var futura = DateTime.UtcNow.AddDays(1);
+        await SalvarAsync(autor, post.Id, status: 2, futura);
+        Assert.Equal(futura, (await ObterAsync(autor, post.Id)).DataPublicacao!.Value, TimeSpan.FromSeconds(1));
+
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.Where(p => p.Id == post.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.DataPublicacao, DateTime.UtcNow.AddSeconds(-1)));
+
+        Assert.Equal(primeira, (await ObterAsync(autor, post.Id)).DataPublicacao);
+        var publico = await factory.CreateClient().GetFromJsonAsync<PostDetalheResponse>($"/api/v1/posts/{post.Slug}");
+        Assert.Equal(primeira, publico!.DataPublicacao);
+        var feed = await factory.CreateClient().GetFromJsonAsync<Pagina<PostResumoResponse>>($"/api/v1/posts?filter=slug={post.Slug}");
+        Assert.Equal(primeira, Assert.Single(feed!.Items).DataPublicacao);
+
+        await SalvarAsync(autor, post.Id, status: 1, null);
+        Assert.Equal(primeira, (await ObterAsync(autor, post.Id)).DataPublicacao);
+    }
+
+    [Fact]
+    public async Task Agendamento_desistido_nao_deixa_data_no_rascunho()
+    {
+        var autor = await ClienteAutenticadoAsync();
+        var post = await CriarPostAsync(autor, $"Desistido {Guid.NewGuid():N}", status: 0);
+        await SalvarAsync(autor, post.Id, status: 2, DateTime.UtcNow.AddDays(1));
+
+        await SalvarAsync(autor, post.Id, status: 0, null);
+
+        Assert.Null((await ObterAsync(autor, post.Id)).DataPublicacao);
+    }
+
+    private static async Task<PostDetalheResponse> ObterAsync(HttpClient autor, Guid id) =>
+        (await autor.GetFromJsonAsync<PostDetalheResponse>($"/api/v1/posts/id/{id}"))!;
+
+    private static async Task SalvarAsync(HttpClient autor, Guid id, int status, DateTime? data) =>
+        (await autor.PutAsJsonAsync($"/api/v1/posts/{id}", new
+        {
+            titulo = "Editado",
+            imagemCapa = "posts/capa.webp",
+            tagIds = Array.Empty<Guid>(),
+            conteudo = new object[] { new { tipo = TipoBloco.Texto, ordem = 1, html = Texto(10) } },
+            status,
+            dataPublicacao = data,
+        })).EnsureSuccessStatusCode();
 
     private static string Texto(int palavras) =>
         "<p>" + string.Join(" ", Enumerable.Repeat("palavra", palavras)) + "</p>";

@@ -119,8 +119,7 @@ public class JornadasTests(ApiReal api, ITestOutputHelper saida) : IClassFixture
 
     [Theory]
     [InlineData("http://8.8.4.4/fora", "GET http://8.8.4.4/fora", HttpStatusCode.UnprocessableEntity)]
-    // Achado conhecido: site que recusa a conexão vira 500; o esperado é 422, como na linha de cima.
-    [InlineData("https://8.8.4.4/fora", "CONNECT http://8.8.4.4:443", HttpStatusCode.InternalServerError)]
+    [InlineData("https://8.8.4.4/fora", "CONNECT http://8.8.4.4:443", HttpStatusCode.UnprocessableEntity)]
     public async Task Saida_sem_cadastro_e_barrada_e_anotada(string url, string anotado, HttpStatusCode status)
     {
         using var autor = api.Cliente(api.AutorA);
@@ -129,6 +128,18 @@ public class JornadasTests(ApiReal api, ITestOutputHelper saida) : IClassFixture
 
         Assert.Equal(status, resposta.StatusCode);
         Assert.Equal([anotado], api.Internet.RetirarSemCadastro());
+    }
+
+    [Theory]
+    [InlineData(InternetFalsa.Lento)]
+    [InlineData(InternetFalsa.Cortado)]
+    public async Task Previa_de_pagina_que_nao_termina_de_responder_e_recusada(string url)
+    {
+        using var autor = api.Cliente(api.AutorA);
+
+        using var resposta = await autor.GetAsync($"/api/v1/links/preview?url={url}");
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, resposta.StatusCode);
     }
 
     private static async Task<T> Esperar<T>(HubConnection hub, string evento)

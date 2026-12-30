@@ -19,6 +19,28 @@ public class BuscadorPaginaExterna(IHttpClientFactory clientes) : IBuscadorPagin
 
     public async Task<string> BaixarHtmlAsync(string url, CancellationToken ct = default)
     {
+        try
+        {
+            return await SeguirAsync(url, ct);
+        }
+        catch (HttpRequestException)
+        {
+            throw SemResposta();
+        }
+        catch (IOException)
+        {
+            throw SemResposta();
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw SemResposta();
+        }
+    }
+
+    private static RegraDeNegocioException SemResposta() => new("A página do link não respondeu.");
+
+    private async Task<string> SeguirAsync(string url, CancellationToken ct)
+    {
         var http = clientes.CreateClient(ClienteHttp);
         var atual = url;
 

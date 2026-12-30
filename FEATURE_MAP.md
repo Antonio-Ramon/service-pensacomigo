@@ -15,7 +15,7 @@ O que a API oferece, quem pode chamar e onde está o código. O `id` é o vocabu
 | `etapas` | Catálogo público da trilha de leitura | `src/PensaComigo.Application/Etapas`, `src/PensaComigo.Web/Controllers/EtapasController.cs` | `EditorTests` |
 | `imagens` | Upload de imagem | `src/PensaComigo.Application/Imagens`, `src/PensaComigo.Web/Storage`, `src/PensaComigo.Web/Controllers/ImagensController.cs` | `ImagensTests` |
 | `links` | Prévia de link externo | `src/PensaComigo.Application/Links`, `src/PensaComigo.Web/Links`, `src/PensaComigo.Web/Controllers/LinksController.cs` | `BuscadorPaginaExternaTests`, `ExtratorOpenGraphTests`, `GuardaSsrfTests`, `GuardaSsrfPropriedadesTests`, `JornadasTests` |
-| `posts` | Feed, leitura e edição de posts | `src/PensaComigo.Application/Posts`, `src/PensaComigo.Web/Controllers/PostsController.cs` | `PostsTests`, `EditorTests`, `JornadasTests` |
+| `posts` | Feed (logado vê o público e o que é seu; página de até 100), leitura e edição de posts | `src/PensaComigo.Application/Posts`, `src/PensaComigo.Web/Controllers/PostsController.cs` | `PostsTests`, `PaginacaoTests`, `EditorTests`, `JornadasTests` |
 | `tags` | Listar, criar e apagar tags | `src/PensaComigo.Application/Tags`, `src/PensaComigo.Web/Controllers/TagsController.cs` | `TagsTests` |
 | `tempo-real` | Avisos ao vivo por SignalR | `src/PensaComigo.Web/Realtime` | `EventoDeCurtidaTests`, `EventoDePostTests`, `JornadasTests` |
 | `usuarios` | Perfil de quem está logado | `src/PensaComigo.Application/Usuarios`, `src/PensaComigo.Web/Controllers/UsuariosController.cs` | `UsuariosTests` |
@@ -61,7 +61,5 @@ Acesso: `público` (sem token), `logado` (autor cadastrado) ou `admin` (claim `i
 4. Rode `dotnet test tests/PensaComigo.IntegrationTests --filter "FullyQualifiedName~MapaDeFuncionalidades"`.
 
 `JornadasTests` é a prova ponta a ponta: a API em processo próprio, por HTTP e WebSocket. Não cobre `auth`, `autores`, `etapas`, `imagens`, `tags` nem `usuarios`; o login real com o Google não tem prova automática.
-
-Achado conhecido: `/links/preview` responde 500, e não 422, quando o site recusa a conexão.
 
 Fora do mapa: Swagger e arquivos de `wwwroot`, que são públicos e servidos por middleware, não por rota.

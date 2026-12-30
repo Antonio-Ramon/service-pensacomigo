@@ -15,13 +15,14 @@ public class TagRepository(PensaComigoDbContext db) : ITagRepository
     /// <summary>Whitelist do que o cliente pode filtrar/ordenar via querystring. Nada fora daqui.</summary>
     private static readonly IGridifyMapper<Tag> Mapper = new GridifyMapper<Tag>()
         // unaccent nos dois lados: coluna no SQL, termo no C# (issue #30).
+        .AddMap("id", t => t.Id)
         .AddMap("nome", t => EF.Functions.Unaccent(t.Nome), v => Textos.RemoverAcentos(v))
         .AddMap("slug", t => t.Slug);
 
     public async Task<Pagina<Tag>> ListarAsync(IGridifyQuery consulta, CancellationToken ct = default)
     {
         // Sem ordem explícita a paginação fica instável (o banco não garante a mesma página duas vezes).
-        if (string.IsNullOrWhiteSpace(consulta.OrderBy)) consulta.OrderBy = "nome";
+        consulta.Limitar("nome");
 
         var (total, query) = await db.Tags.AsNoTracking().GridifyQueryableAsync(consulta, Mapper, ct);
         return new Pagina<Tag>(await query.ToListAsync(ct), total);
