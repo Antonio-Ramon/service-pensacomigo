@@ -1,0 +1,15 @@
+M:Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade.EnsureCreated;data-2: use migrations
+M:Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade.EnsureCreatedAsync(System.Threading.CancellationToken);data-2: use migrations
+P:System.Threading.Tasks.Task`1.Result;diag-A1: use await
+P:System.Threading.Tasks.ValueTask`1.Result;diag-A1: use await
+M:System.Threading.Tasks.Task.Wait;diag-A1: use await
+M:System.Threading.Tasks.Task.Wait(System.Int32);diag-A1: use await
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);diag-A1: use await
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);diag-A1: use await
+M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken);diag-A1: use await
+M:System.Runtime.CompilerServices.TaskAwaiter.GetResult;diag-A1: use await
+M:System.Runtime.CompilerServices.TaskAwaiter`1.GetResult;diag-A1: use await
+M:System.Runtime.CompilerServices.ValueTaskAwaiter.GetResult;diag-A1: use await
+M:System.Runtime.CompilerServices.ValueTaskAwaiter`1.GetResult;diag-A1: use await
+M:System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter.GetResult;diag-A1: use await
+M:System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1.ConfiguredTaskAwaiter.GetResult;diag-A1: use await

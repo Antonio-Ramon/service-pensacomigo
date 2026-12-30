@@ -12,7 +12,7 @@ public static partial class Relatorio
     private const int MaximoListado = 20;
 
     public static string Gerar(
-        MapaDeFuncionalidades mapa, IReadOnlyCollection<string> arquivos, IEnumerable<Check> checks, string commit, string fluxoDoPost, string fluxoNaBase = "")
+        MapaDeFuncionalidades mapa, IReadOnlyCollection<string> arquivos, IEnumerable<Check> checks, string commit, string fluxoDoPost, string fluxoNaBase = "", IReadOnlyCollection<Mudanca>? afrouxada = null)
     {
         var md = new StringBuilder();
         var falhas = new List<string>();
@@ -63,6 +63,8 @@ public static partial class Relatorio
 
         Listar(md, "⚠️ Arquivos de regra alterados: confira se nenhuma trava foi afrouxada", [.. arquivos.Where(DefineRegra)]);
 
+        Listar(md, "⚠️ Catraca de analisadores afrouxada: contagem subiu em relação à base", [.. (afrouxada ?? []).Select(m => m.ToString())]);
+
         return md.ToString();
     }
 
@@ -94,7 +96,11 @@ public static partial class Relatorio
     private static partial Regex Diagrama();
 
     private static bool DefineRegra(string arquivo) =>
-        arquivo is ".editorconfig" or "docs/regras-hard.md" or "CLAUDE.md"
+        Path.GetFileName(arquivo) is ".editorconfig" or ".globalconfig" or "CodeMetricsConfig.txt"
+        || Path.GetFileName(arquivo).StartsWith("Directory.Build.", StringComparison.Ordinal)
+        || arquivo is "docs/regras-hard.md" or "CLAUDE.md"
+        || arquivo.StartsWith("analisadores.", StringComparison.Ordinal)
+        || arquivo.StartsWith("BannedSymbols.", StringComparison.Ordinal)
         || arquivo.StartsWith(".github/", StringComparison.Ordinal)
         || arquivo.Contains("/Arquitetura/", StringComparison.Ordinal)
         || arquivo.StartsWith("tools/PensaComigo.Evidencia/", StringComparison.Ordinal);

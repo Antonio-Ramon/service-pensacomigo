@@ -22,7 +22,18 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet restore service-pensacomigo.slnx
-      - run: dotnet format service-pensacomigo.slnx --verify-no-changes --no-restore
+      - run: dotnet format whitespace service-pensacomigo.slnx --verify-no-changes --no-restore
+      - run: dotnet format style service-pensacomigo.slnx --verify-no-changes --no-restore
+
+  catraca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet run --project tools/PensaComigo.Evidencia -- catraca
 
   testes-unitarios:
     runs-on: ubuntu-latest
@@ -75,7 +86,7 @@ jobs:
           retention-days: 7
 
   relatorio:
-    needs: [formatacao, testes-unitarios, testes-integracao, testes-e2e]
+    needs: [formatacao, catraca, testes-unitarios, testes-integracao, testes-e2e]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -100,12 +111,14 @@ jobs:
         run: |
           gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[].filename' > alterados.txt
           gh api "repos/$GH_REPO/contents/docs/fluxo-do-post.md?ref=${{ github.event.pull_request.base.sha }}" -H "Accept: application/vnd.github.raw" > fluxo-base.md || : > fluxo-base.md
+          gh api "repos/$GH_REPO/contents/analisadores.baseline?ref=${{ github.event.pull_request.base.sha }}" -H "Accept: application/vnd.github.raw" > catraca-base.txt || : > catraca-base.txt
           dotnet build tools/PensaComigo.Evidencia -c Release --nologo -v q
-          dotnet run --project tools/PensaComigo.Evidencia -c Release --no-build -- relatorio resultados alterados.txt fluxo-base.md > relatorio.md
+          dotnet run --project tools/PensaComigo.Evidencia -c Release --no-build -- relatorio resultados alterados.txt fluxo-base.md catraca-base.txt > relatorio.md
           cat relatorio.md >> "$GITHUB_STEP_SUMMARY"
         env:
           COMMIT: ${{ github.event.pull_request.head.sha }}
           RESULTADO_FORMATACAO: ${{ needs.formatacao.result }}
+          RESULTADO_CATRACA: ${{ needs.catraca.result }}
           RESULTADO_UNITARIOS: ${{ needs.testes-unitarios.result }}
           RESULTADO_INTEGRACAO: ${{ needs.testes-integracao.result }}
           RESULTADO_E2E: ${{ needs.testes-e2e.result }}
