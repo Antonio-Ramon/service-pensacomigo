@@ -57,8 +57,25 @@ jobs:
           path: resultados/integracao.trx
           retention-days: 7
 
+  testes-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # A API sobe como processo; o Postgres é descartável e a internet é falsa.
+      - run: dotnet test tests/PensaComigo.E2ETests -c Release --logger "trx;LogFileName=e2e.trx" --results-directory resultados
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: resultados-e2e
+          path: resultados/e2e.trx
+          retention-days: 7
+
   relatorio:
-    needs: [formatacao, testes-unitarios, testes-integracao]
+    needs: [formatacao, testes-unitarios, testes-integracao, testes-e2e]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -90,6 +107,7 @@ jobs:
           RESULTADO_FORMATACAO: ${{ needs.formatacao.result }}
           RESULTADO_UNITARIOS: ${{ needs.testes-unitarios.result }}
           RESULTADO_INTEGRACAO: ${{ needs.testes-integracao.result }}
+          RESULTADO_E2E: ${{ needs.testes-e2e.result }}
       # PR de fork recebe token só de leitura: nesse caso o relatório fica no resumo da execução.
       - name: Comentar no PR
         if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}

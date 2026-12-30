@@ -185,6 +185,8 @@ dotnet test --filter "FullyQualifiedName~CurtidasTests"
   janela deslizante do rate limit. Rodam em milissegundos.
 - **IntegrationTests** — seam HTTP: `WebApplicationFactory<Program>` + **Testcontainers** sobem a
   API e um **PostgreSQL real**, com a migration aplicada. Exigem **Docker no ar**.
+- **E2ETests** — a API como processo (Kestrel), por HTTP e SignalR, com Postgres descartável e
+  internet falsa. Recusa qualquer alvo que não seja localhost. Também exige **Docker no ar**.
 
 ## Migrations
 
