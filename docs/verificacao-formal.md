@@ -13,7 +13,7 @@ dotnet test tests/PensaComigo.IntegrationTests --filter "FullyQualifiedName~Cont
 |---|---|
 | Handlers de curtir, descurtir, editar e deletar | código de produção |
 | `UnitOfWorkBehavior` e a tabela `FluxoDoPost` | código de produção |
-| Banco: índice único, `UPDATE` atômico, trava de linha, colunas que o EF grava | **modelo**, nos testes |
+| Banco: índice único, `UPDATE` atômico, trava de linha, colunas que o EF grava | **modelo**, nos testes. Os repositórios de `Persistence` não rodam |
 | Relógio e validadores | relógio falso; validador não roda |
 
 ## Resultado
@@ -31,8 +31,8 @@ São achados conhecidos: nada foi corrigido. Escolher a correção é decisão d
 ## O que isto não prova
 
 - **Que o Postgres é como o modelo.** Só os três casos acima foram conferidos no banco real. A espera pela trava, de que o candidato das curtidas depende, vem da [documentação](https://www.postgresql.org/docs/16/transaction-iso.html) (READ COMMITTED).
-- **Que os candidatos funcionam em produção.** Eles não existem no código. O das curtidas foi montado uma vez numa cópia descartável e o contador ficou certo nos dois casos em Postgres real. O do token só foi visto no modelo.
-- **Mais pedidos do que os explorados.** Curtidas: 2 pedidos no desenho atual, 3 no candidato, 2 visitantes. Post: 2 pedidos do autor mais o relógio. Mais do que isso é extrapolação.
+- **Que os candidatos funcionam em produção.** Eles não existem no código. O das curtidas foi montado uma vez numa cópia descartável e o contador ficou certo nos dois casos em Postgres real. Com o `Status` como token, na mesma cópia, o segundo pedido do caso da data futura recebeu 409; uma versão da linha inteira, que é o que o modelo aprova, não foi testada no banco.
+- **Mais pedidos do que os explorados.** Curtidas: 2 pedidos no desenho atual, 3 no candidato, 2 visitantes. Post: 2 pedidos do autor mais o relógio. Mais pedidos **simultâneos** do que isso é extrapolação. Rodadas uma depois da outra estão cobertas no post: todo começo válido termina num começo válido.
 - **A ordem de entrega dos avisos.** O modelo avisa junto do commit. Na API o aviso sai depois, e dois avisos podem chegar trocados. O token de concorrência não resolve isso.
 - **Curtir ou descurtir enquanto o post é deletado**, queda do processo ou da conexão no meio, e os outros campos do post (título, blocos, tags).
 
