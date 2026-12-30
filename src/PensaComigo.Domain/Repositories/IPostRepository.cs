@@ -15,7 +15,7 @@ public interface IPostRepository
     /// <summary>Só a existência (vira `EXISTS` no SQL) — para quem não vai usar a entidade.</summary>
     Task<bool> ExistePorIdAsync(Guid id, CancellationToken ct = default);
 
-    Task<Pagina<Post>> ListarAsync(IGridifyQuery consulta, bool incluirRascunhos = false, CancellationToken ct = default);
+    Task<Pagina<Post>> ListarAsync(IGridifyQuery consulta, Guid? leitorId = null, CancellationToken ct = default);
 
     /// <summary>Post para leitura pública: sem tracking, com Autor e Tags.</summary>
     Task<Post?> ObterPorSlugAsync(string slug, CancellationToken ct = default);

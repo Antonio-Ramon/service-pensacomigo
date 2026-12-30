@@ -29,7 +29,7 @@ public class PostsController(ISender mediator) : ControllerBase
         [FromQuery] ListarPostsQuery query, CancellationToken ct)
     {
         // Sobrescreve SEMPRE, depois do binding: anônimo não vê rascunho nem pedindo na querystring.
-        query.IncluirRascunhos = User.Identity?.IsAuthenticated == true;
+        query.LeitorId = User.Identity?.IsAuthenticated == true ? AutorId : null;
 
         return Ok(await mediator.Send(query, ct));
     }

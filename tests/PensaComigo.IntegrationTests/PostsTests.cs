@@ -257,6 +257,22 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         Assert.Null(item.DataPublicacao);
     }
 
+    [Theory]
+    [InlineData("Antonio Ramon", "Jessica")]
+    [InlineData("Jessica", "Antonio Ramon")]
+    public async Task Rascunho_de_um_autor_nao_aparece_no_feed_de_outro(string dono, string outro)
+    {
+        var autor = await ClienteAutenticadoAsync(dono);
+        var marca = $"{Guid.NewGuid():N}";
+        await CriarPostAsync(autor, $"Rascunho {marca}", status: 0);
+        var publicado = await CriarPostAsync(autor, $"Publicado {marca}");
+
+        var feed = await (await ClienteAutenticadoAsync(outro)).GetFromJsonAsync<Pagina<PostResumoResponse>>(
+            $"/api/v1/posts?filter=titulo=*{marca}&leitorId={Guid.NewGuid()}");
+
+        Assert.Equal(publicado.Id, Assert.Single(feed!.Items).Id);
+    }
+
     [Fact]
     public async Task Publicar_rascunho_carimba_DataPublicacao_e_republicar_nao_muda()
     {

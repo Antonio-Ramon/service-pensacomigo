@@ -70,6 +70,9 @@ public static class FluxoDoPost
     public static Expression<Func<Post, bool>> NoAr(DateTime agora) =>
         p => p.Status == StatusPost.Publicado || (p.Status == StatusPost.Agendado && p.DataPublicacao <= agora);
 
+    public static Expression<Func<Post, bool>> NoArOuDoAutor(DateTime agora, Guid autorId) =>
+        p => p.AutorId == autorId || p.Status == StatusPost.Publicado || (p.Status == StatusPost.Agendado && p.DataPublicacao <= agora);
+
     public static EventoPost AoSalvarComo(StatusPost pedido) => pedido switch
     {
         StatusPost.Rascunho => EventoPost.SalvarRascunho,

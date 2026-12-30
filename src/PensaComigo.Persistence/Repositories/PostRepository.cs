@@ -34,7 +34,7 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
         .AddMap("dataPublicacao", p => p.DataPublicacao)
         .AddMap("status", p => p.Status, v => Enum.Parse<Domain.Enums.StatusPost>(v, true));
 
-    public async Task<Pagina<Post>> ListarAsync(IGridifyQuery consulta, bool incluirRascunhos = false, CancellationToken ct = default)
+    public async Task<Pagina<Post>> ListarAsync(IGridifyQuery consulta, Guid? leitorId = null, CancellationToken ct = default)
     {
         // Feed ordena pela data de PUBLICAÇÃO: rascunho antigo publicado hoje sobe pro topo.
         // ponytail: DESC no Postgres põe NULL (rascunho) primeiro na listagem do autor — aceitável.
@@ -42,9 +42,10 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
 
         // Público vê publicado E agendado cuja hora já chegou — publicação resolvida na
         // consulta, sem job de fundo (issue #29).
-        var fonte = incluirRascunhos
-            ? db.Posts
-            : db.Posts.Where(FluxoDoPost.NoAr(relogio.GetUtcNow().UtcDateTime));
+        var agora = relogio.GetUtcNow().UtcDateTime;
+        var fonte = db.Posts.Where(leitorId is Guid leitor
+            ? FluxoDoPost.NoArOuDoAutor(agora, leitor)
+            : FluxoDoPost.NoAr(agora));
 
         var (total, query) = await fonte.AsNoTracking().GridifyQueryableAsync(consulta, Mapper, ct);
 

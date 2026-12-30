@@ -25,7 +25,7 @@ public class PostRepositorioFake(int? contadorCurtidas = null, Post? post = null
     public void Remover(Post p) => Removido = p;
 
     public Task<Guid?> ObterAutorIdAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
-    public Task<Pagina<Post>> ListarAsync(IGridifyQuery consulta, bool incluirRascunhos = false, CancellationToken ct = default) => throw new NotSupportedException();
+    public Task<Pagina<Post>> ListarAsync(IGridifyQuery consulta, Guid? leitorId = null, CancellationToken ct = default) => throw new NotSupportedException();
     public Task<Post?> ObterPorSlugAsync(string slug, CancellationToken ct = default) => Task.FromResult(post);
     public Task<Post?> ObterDetalhePorIdAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
     public Task IncrementarVisualizacoesAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
