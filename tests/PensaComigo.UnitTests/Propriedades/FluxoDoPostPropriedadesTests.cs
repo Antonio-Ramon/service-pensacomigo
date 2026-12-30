@@ -1,4 +1,5 @@
 using CsCheck;
+using FluentValidation;
 using MediatR;
 using PensaComigo.Application.Messaging;
 using PensaComigo.Application.Posts;
@@ -91,13 +92,23 @@ public class FluxoDoPostPropriedadesTests
                 await ConferirAbertura(repo, relogio, status, data);
 
                 escolhida = Data(relogio, dist);
-                await new EditarPostCommandHandler(repo, tags, null!, fila, relogio).Handle(
+                var vencido = status == StatusPost.Agendado && Antigo.NoAr(status, data, relogio.Agora);
+                var manter = vencido && novo == StatusPost.Agendado;
+                var editar = () => new EditarPostCommandHandler(repo, tags, null!, fila, relogio).Handle(
                     new EditarPostCommand(post.Id, Autor, "Meditar", null, "capa.webp", [], [], novo, [], null, escolhida), default);
 
-                var anuncio = Antigo.NoAr(status, data, relogio.Agora) && status == StatusPost.Agendado
+                if (novo == StatusPost.Agendado && !manter && !(escolhida > relogio.Agora))
+                {
+                    await Assert.ThrowsAsync<ValidationException>(editar);
+                    Igual(post, status, data, fila, []);
+                    continue;
+                }
+
+                await editar();
+                var anuncio = manter ? [] : vencido
                     ? AnuncioDeAgendadoVencido(novo, post)
                     : Antigo.AnuncioAoEditar(status, novo, post);
-                data = Antigo.DataAoEditar(novo, data, escolhida, relogio.Agora);
+                data = manter ? data : Antigo.DataAoEditar(novo, data, escolhida, relogio.Agora);
                 status = novo;
                 Igual(post, status, data, fila, anuncio);
                 Assert.Equal(relogio.Agora, post.DataAtualizacao);

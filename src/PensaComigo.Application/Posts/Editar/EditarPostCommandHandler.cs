@@ -1,3 +1,5 @@
+using FluentValidation;
+using FluentValidation.Results;
 using MediatR;
 using PensaComigo.Application.Common;
 using PensaComigo.Application.Messaging;
@@ -28,6 +30,14 @@ public class EditarPostCommandHandler(
         if (cmd.EtapaId is Guid etapaId && !await etapas.ExistePorIdAsync(etapaId, ct))
             throw new NaoEncontradoException("Etapa", etapaId);
 
+        var agora = relogio.GetUtcNow().UtcDateTime;
+        var de = FluxoDoPost.EstadoDe(post, agora);
+        var transicao = FluxoDoPost.Transitar(de, FluxoDoPost.AoEditar(de, cmd.Status, post.DataPublicacao, cmd.DataPublicacao));
+        if (transicao.Evento == EventoPost.Agendar && !(cmd.DataPublicacao > agora))
+            throw new ValidationException([new ValidationFailure(nameof(cmd.DataPublicacao), cmd.DataPublicacao is null
+                ? "Post agendado exige DataPublicacao."
+                : "DataPublicacao do agendamento precisa ser futura.")]);
+
         // Fronteira de confiança: HTML dos blocos Texto passa pela whitelist antes de persistir.
         SanitizadorHtml.SanitizarBlocos(cmd.Conteudo);
 
@@ -38,11 +48,6 @@ public class EditarPostCommandHandler(
         post.TempoLeitura = CalculadoraTempoLeitura.Calcular(cmd.Conteudo);
         post.Moods = [.. cmd.Moods.Distinct()];
         post.EtapaId = cmd.EtapaId;
-
-        // Decidido ANTES de sobrescrever: o feed muda quando o status CRUZA a fronteira
-        // do público, não quando o texto muda.
-        var agora = relogio.GetUtcNow().UtcDateTime;
-        var transicao = FluxoDoPost.Transitar(FluxoDoPost.EstadoDe(post, agora), FluxoDoPost.AoSalvarComo(cmd.Status));
 
         post.DataAtualizacao = agora;
 

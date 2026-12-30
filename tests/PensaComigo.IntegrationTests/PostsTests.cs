@@ -300,6 +300,42 @@ public class PostsTests(PensaComigoApiFactory factory) : IClassFixture<PensaComi
         Assert.Equal(publicadoEm, depois);
     }
 
+    [Theory]
+    [InlineData("mesma", HttpStatusCode.OK, HttpStatusCode.OK)]
+    [InlineData("milissegundos", HttpStatusCode.OK, HttpStatusCode.OK)]
+    [InlineData("omitida", HttpStatusCode.OK, HttpStatusCode.OK)]
+    [InlineData("outra passada", HttpStatusCode.UnprocessableEntity, HttpStatusCode.OK)]
+    [InlineData("futura", HttpStatusCode.OK, HttpStatusCode.NotFound)]
+    public async Task Agendado_vencido_aceita_correcao_sem_mudar_a_data(string data, HttpStatusCode edicao, HttpStatusCode leitura)
+    {
+        var autor = await ClienteAutenticadoAsync();
+        var post = await CriarPostAsync(autor, $"Vencido {Guid.NewGuid():N}", status: 0);
+        var vencida = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc).AddTicks(1234560);
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.Where(p => p.Id == post.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, Domain.Enums.StatusPost.Agendado).SetProperty(p => p.DataPublicacao, vencida));
+
+        var resposta = await autor.PutAsJsonAsync($"/api/v1/posts/{post.Id}", new
+        {
+            titulo = "Vírgula corrigida",
+            imagemCapa = "posts/capa.webp",
+            tagIds = Array.Empty<Guid>(),
+            conteudo = new object[] { new { tipo = TipoBloco.Texto, ordem = 1, html = Texto(10) } },
+            status = 2,
+            dataPublicacao = data switch
+            {
+                "mesma" => vencida,
+                "milissegundos" => new DateTime(2026, 1, 1, 12, 0, 0, 123, DateTimeKind.Utc),
+                "omitida" => (DateTime?)null,
+                "outra passada" => vencida.AddDays(-1),
+                _ => DateTime.UtcNow.AddDays(1),
+            },
+        });
+
+        Assert.Equal(edicao, resposta.StatusCode);
+        Assert.Equal(leitura, (await factory.CreateClient().GetAsync($"/api/v1/posts/{post.Slug}")).StatusCode);
+    }
+
     private static string Texto(int palavras) =>
         "<p>" + string.Join(" ", Enumerable.Repeat("palavra", palavras)) + "</p>";
 

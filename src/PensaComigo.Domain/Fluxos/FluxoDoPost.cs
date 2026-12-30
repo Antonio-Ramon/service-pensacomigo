@@ -9,7 +9,7 @@ namespace PensaComigo.Domain.Fluxos;
 public enum EstadoPost { Rascunho, Agendado, AgendadoVencido, Publicado }
 
 /// <summary><c>VencerData</c> não é comando: ninguém o executa, é o relógio passando da data.</summary>
-public enum EventoPost { SalvarRascunho, Agendar, Publicar, Deletar, VencerData }
+public enum EventoPost { SalvarRascunho, Agendar, ManterAgendamento, Publicar, Deletar, VencerData }
 
 /// <summary>O que o feed ouve quando a transição acontece.</summary>
 public enum AnuncioPost { Nenhum, PostPublicado, PostRemovido }
@@ -43,6 +43,7 @@ public static class FluxoDoPost
 
         new(EstadoPost.AgendadoVencido, EventoPost.SalvarRascunho, EstadoPost.Rascunho, AnuncioPost.PostRemovido),
         new(EstadoPost.AgendadoVencido, EventoPost.Agendar, EstadoPost.Agendado, AnuncioPost.PostRemovido),
+        new(EstadoPost.AgendadoVencido, EventoPost.ManterAgendamento, EstadoPost.AgendadoVencido, AnuncioPost.Nenhum),
         new(EstadoPost.AgendadoVencido, EventoPost.Publicar, EstadoPost.Publicado, AnuncioPost.Nenhum),
         new(EstadoPost.AgendadoVencido, EventoPost.Deletar, null, AnuncioPost.PostRemovido),
 
@@ -80,6 +81,12 @@ public static class FluxoDoPost
         StatusPost.Publicado => EventoPost.Publicar,
         _ => throw new ArgumentOutOfRangeException(nameof(pedido), pedido, "Status inválido."),
     };
+
+    public static EventoPost AoEditar(EstadoPost de, StatusPost pedido, DateTime? atual, DateTime? escolhida) =>
+        de == EstadoPost.AgendadoVencido && pedido == StatusPost.Agendado
+            && (escolhida is null || (escolhida - atual)?.Duration() < TimeSpan.FromSeconds(1))
+                ? EventoPost.ManterAgendamento
+                : AoSalvarComo(pedido);
 
     public static StatusPost StatusDe(EstadoPost estado) => estado switch
     {
