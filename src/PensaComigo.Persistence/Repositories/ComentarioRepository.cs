@@ -16,6 +16,7 @@ public class ComentarioRepository(PensaComigoDbContext db) : IComentarioReposito
     /// de propósito: são o recorte fixo do endpoint, não filtro do cliente — se fossem
     /// mapeados, `?filter=aprovado=false` viraria um painel de moderação anônimo.</summary>
     private static readonly IGridifyMapper<Comentario> Mapper = new GridifyMapper<Comentario>()
+        .AddMap("id", c => c.Id)
         .AddMap("autor", c => c.Autor)
         .AddMap("dataCriacao", c => c.DataCriacao);
 
@@ -23,7 +24,7 @@ public class ComentarioRepository(PensaComigoDbContext db) : IComentarioReposito
         Guid postId, IGridifyQuery consulta, bool incluirOcultos = false, CancellationToken ct = default)
     {
         // Conversa se lê do começo pro fim (ao contrário do feed, que é do mais novo).
-        if (string.IsNullOrWhiteSpace(consulta.OrderBy)) consulta.OrderBy = "dataCriacao";
+        consulta.Limitar("dataCriacao");
 
         // Pagina só as RAÍZES: 20 comentários, não 20 linhas soltas com respostas cortadas
         // no meio. As respostas vêm por filtered include (`Where` dentro do Include) —
@@ -33,7 +34,7 @@ public class ComentarioRepository(PensaComigoDbContext db) : IComentarioReposito
         var raizes = db.Comentarios.AsNoTracking()
             .Where(c => c.PostId == postId && (incluirOcultos || c.Aprovado) && c.ParentId == null)
             .Include(c => c.Usuario)
-            .Include(c => c.Respostas.Where(r => incluirOcultos || r.Aprovado).OrderBy(r => r.DataCriacao))
+            .Include(c => c.Respostas.Where(r => incluirOcultos || r.Aprovado).OrderBy(r => r.DataCriacao).ThenBy(r => r.Id))
                 .ThenInclude(r => r.Usuario);
 
         var (total, query) = await raizes.GridifyQueryableAsync(consulta, Mapper, ct);

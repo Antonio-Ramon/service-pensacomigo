@@ -24,6 +24,7 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
     /// nada fora daqui é filtrável, por mais que o cliente peça.</summary>
     private static readonly IGridifyMapper<Post> Mapper = new GridifyMapper<Post>()
         // unaccent() na coluna + termo sem acento no C#: "oracao" acha "oração" (issue #30).
+        .AddMap("id", p => p.Id)
         .AddMap("titulo", p => EF.Functions.Unaccent(p.Titulo), v => Textos.RemoverAcentos(v))
         .AddMap("slug", p => p.Slug)
         .AddMap("autor", p => p.Autor.Nome)
@@ -38,7 +39,7 @@ public class PostRepository(PensaComigoDbContext db, TimeProvider relogio) : IPo
     {
         // Feed ordena pela data de PUBLICAÇÃO: rascunho antigo publicado hoje sobe pro topo.
         // ponytail: DESC no Postgres põe NULL (rascunho) primeiro na listagem do autor — aceitável.
-        if (string.IsNullOrWhiteSpace(consulta.OrderBy)) consulta.OrderBy = "dataPublicacao desc";
+        consulta.Limitar("dataPublicacao desc");
 
         // Público vê publicado E agendado cuja hora já chegou — publicação resolvida na
         // consulta, sem job de fundo (issue #29).
