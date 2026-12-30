@@ -11,13 +11,14 @@ dotnet build                                              # compila toda a solu�
 dotnet run --project src/PensaComigo.Web                  # sobe a API (Swagger em Development)
 dotnet test                                               # roda unit + integration tests
 dotnet test tests/PensaComigo.UnitTests                   # só um projeto de teste
+dotnet test tests/PensaComigo.E2ETests                    # e2e: API em processo próprio, só em localhost
 dotnet test --filter "FullyQualifiedName~NomeDoTeste"     # um teste específico (xUnit)
 dotnet format service-pensacomigo.slnx                     # corrige a formatação (o CI reprova se faltar)
 dotnet ef migrations add <Nome> -p src/PensaComigo.Persistence -s src/PensaComigo.Web
 dotnet ef database update -p src/PensaComigo.Persistence -s src/PensaComigo.Web
 ```
 
-Os testes de integração exigem Docker rodando (Postgres real via Testcontainers). O `global.json` fixa o SDK 10.
+Os testes de integração e os e2e exigem Docker rodando (Postgres real via Testcontainers). O `global.json` fixa o SDK 10.
 
 Stack: **.NET 10**, EF Core 10 + Npgsql (PostgreSQL), MediatR 14, FluentValidation 12, JWT Bearer, Swashbuckle/Swagger, xUnit. Nullable e ImplicitUsings habilitados em todos os projetos. Idioma do domínio e commits: **pt-br**.
 
@@ -25,9 +26,10 @@ Stack: **.NET 10**, EF Core 10 + Npgsql (PostgreSQL), MediatR 14, FluentValidati
 
 - Trabalhe em branch e abra PR. Nunca faça merge, push na `main` nem force-push.
 - Nunca rode nada contra produção (Supabase, Cloud Run). `dotnet ef database update` só em banco local.
-- Antes de abrir o PR, rode build, `dotnet format --verify-no-changes` e as duas suítes. O CI comenta o relatório de execução no PR; você preenche o template, inclusive "Não verificado".
+- Antes de abrir o PR, rode build, `dotnet format --verify-no-changes` e as três suítes. O CI comenta o relatório de execução no PR; você preenche o template, inclusive "Não verificado".
 - Mexeu em rota ou acesso? Atualize o `FEATURE_MAP.md`; um teste compara o mapa com as rotas reais. Comece por ele para achar o código de uma funcionalidade.
 - Mudou uma regra pura (slug, sanitização, SSRF, limite)? Atualize a propriedade em `tests/PensaComigo.UnitTests/Propriedades` e veja-a falhar com a regra quebrada. Para repetir um caso que falhou, rode com `CsCheck_Seed=<semente do log>`.
+- E2E: jornada com vários passos vai em `JornadasTests`; regra de uma requisição fica na integração. Destino externo novo precisa de resposta em `InternetFalsa`, senão o teste reprova.
 - As HARD RULES estão em `docs/regras-hard.md`. Não aumente lista de exceção em teste de arquitetura sem o dono pedir.
 - Se um check falhar, conserte a causa. Não enfraqueça o check nem o teste.
 - Em conflito entre uma skill e a convenção deste repo, a convenção vence. Aponte a divergência.

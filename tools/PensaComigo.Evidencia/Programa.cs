@@ -20,6 +20,7 @@ public static class Programa
                         new Check("Formatação", Variavel("RESULTADO_FORMATACAO")),
                         new Check("Testes unitários", Variavel("RESULTADO_UNITARIOS"), true, Trx(pastaTrx, "unitarios")),
                         new Check("Testes de integração", Variavel("RESULTADO_INTEGRACAO"), true, Trx(pastaTrx, "integracao")),
+                        new Check("Testes ponta a ponta", Variavel("RESULTADO_E2E"), true, Trx(pastaTrx, "e2e")),
                     ],
                     Variavel("COMMIT")));
                 return 0;

@@ -10,14 +10,14 @@ O que a API oferece, quem pode chamar e onde está o código. O `id` é o vocabu
 |---|---|---|---|
 | `auth` | Login com Google, sessão e logout | `src/PensaComigo.Application/Auth`, `src/PensaComigo.Web/Auth`, `src/PensaComigo.Web/Controllers/AuthController.cs` | `AuthFluxoTests` |
 | `autores` | Lista pública de autores | `src/PensaComigo.Application/Autores`, `src/PensaComigo.Web/Controllers/AutoresController.cs` | `AutoresTests` |
-| `comentarios` | Comentar sem conta, listar e moderar | `src/PensaComigo.Application/Comentarios`, `src/PensaComigo.Web/Controllers/ComentariosController.cs` | `ComentariosTests`, `LimiteDeComentariosPropriedadesTests` |
-| `curtidas` | Curtir e descurtir sem conta | `src/PensaComigo.Application/Curtidas`, `src/PensaComigo.Web/Visitantes`, `src/PensaComigo.Web/Controllers/CurtidasController.cs` | `CurtidasTests` |
+| `comentarios` | Comentar sem conta, listar e moderar | `src/PensaComigo.Application/Comentarios`, `src/PensaComigo.Web/Controllers/ComentariosController.cs` | `ComentariosTests`, `LimiteDeComentariosPropriedadesTests`, `JornadasTests` |
+| `curtidas` | Curtir e descurtir sem conta | `src/PensaComigo.Application/Curtidas`, `src/PensaComigo.Web/Visitantes`, `src/PensaComigo.Web/Controllers/CurtidasController.cs` | `CurtidasTests`, `JornadasTests` |
 | `etapas` | Catálogo público da trilha de leitura | `src/PensaComigo.Application/Etapas`, `src/PensaComigo.Web/Controllers/EtapasController.cs` | `EditorTests` |
 | `imagens` | Upload de imagem | `src/PensaComigo.Application/Imagens`, `src/PensaComigo.Web/Storage`, `src/PensaComigo.Web/Controllers/ImagensController.cs` | `ImagensTests` |
-| `links` | Prévia de link externo | `src/PensaComigo.Application/Links`, `src/PensaComigo.Web/Links`, `src/PensaComigo.Web/Controllers/LinksController.cs` | `BuscadorPaginaExternaTests`, `ExtratorOpenGraphTests`, `GuardaSsrfTests`, `GuardaSsrfPropriedadesTests` |
-| `posts` | Feed, leitura e edição de posts | `src/PensaComigo.Application/Posts`, `src/PensaComigo.Web/Controllers/PostsController.cs` | `PostsTests`, `EditorTests` |
+| `links` | Prévia de link externo | `src/PensaComigo.Application/Links`, `src/PensaComigo.Web/Links`, `src/PensaComigo.Web/Controllers/LinksController.cs` | `BuscadorPaginaExternaTests`, `ExtratorOpenGraphTests`, `GuardaSsrfTests`, `GuardaSsrfPropriedadesTests`, `JornadasTests` |
+| `posts` | Feed, leitura e edição de posts | `src/PensaComigo.Application/Posts`, `src/PensaComigo.Web/Controllers/PostsController.cs` | `PostsTests`, `EditorTests`, `JornadasTests` |
 | `tags` | Listar, criar e apagar tags | `src/PensaComigo.Application/Tags`, `src/PensaComigo.Web/Controllers/TagsController.cs` | `TagsTests` |
-| `tempo-real` | Avisos ao vivo por SignalR | `src/PensaComigo.Web/Realtime` | `EventoDeCurtidaTests`, `EventoDePostTests` |
+| `tempo-real` | Avisos ao vivo por SignalR | `src/PensaComigo.Web/Realtime` | `EventoDeCurtidaTests`, `EventoDePostTests`, `JornadasTests` |
 | `usuarios` | Perfil de quem está logado | `src/PensaComigo.Application/Usuarios`, `src/PensaComigo.Web/Controllers/UsuariosController.cs` | `UsuariosTests` |
 
 ## Rotas
@@ -60,6 +60,8 @@ Acesso: `público` (sem token), `logado` (autor cadastrado) ou `admin` (claim `i
 3. Atualize a tabela de rotas.
 4. Rode `dotnet test tests/PensaComigo.IntegrationTests --filter "FullyQualifiedName~MapaDeFuncionalidades"`.
 
-Lacuna conhecida: `/links/preview` tem as peças testadas, mas nenhum teste chama a rota com sucesso.
+`JornadasTests` é a prova ponta a ponta: a API em processo próprio, por HTTP e WebSocket. Não cobre `auth`, `autores`, `etapas`, `imagens`, `tags` nem `usuarios`; o login real com o Google não tem prova automática.
+
+Achado conhecido: `/links/preview` responde 500, e não 422, quando o site recusa a conexão.
 
 Fora do mapa: Swagger e arquivos de `wwwroot`, que são públicos e servidos por middleware, não por rota.
