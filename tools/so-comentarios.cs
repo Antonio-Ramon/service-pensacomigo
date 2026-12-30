@@ -20,7 +20,10 @@ var depois = Arquivos(["ls-files", "-z", "--cached", "--others", "--exclude-stan
 var falhas = 0;
 var (linhasAntes, linhasDepois, mudados) = (0, 0, 0);
 
-foreach (var arquivo in Nomes(["diff", "--name-only", "--no-renames", "-z", commit, "--", .. pastas]).Where(a => !EhCSharp(a)))
+// O diff não mostra arquivo sem `git add`, e um Directory.Build.props novo já muda o build.
+var alterados = Nomes(["diff", "--name-only", "--no-renames", "-z", commit, "--", .. pastas])
+    .Union(Nomes(["ls-files", "-z", "--others", "--exclude-standard", "--", .. pastas]));
+foreach (var arquivo in alterados.Where(a => !EhCSharp(a)))
     Reprovar(arquivo, "não é .cs, então não há como provar");
 
 foreach (var arquivo in antes.Union(depois).Order(StringComparer.Ordinal))
