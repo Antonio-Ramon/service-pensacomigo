@@ -32,7 +32,7 @@ Os PRs 3 a 5 ganham desenho próprio depois do 2. Tornar o CI obrigatório na `m
 
 ## Limpeza de comentários
 
-Decidida pelo dono em 2026-12-30; antes estava fora do escopo. As aulas do `.teach/` não mudaram.
+Decidida pelo dono em 2026-12-30; antes estava fora do escopo.
 
 - **Fica:** porquê, decisão (ADR, issue), segurança, limite conhecido (`ponytail:`), achado conhecido, unidade e valor que o código não explica.
 - **Sai:** o que repete nome, assinatura ou atributo, passo numerado de teste, história da construção ("Fatia 5", "Ticket 03") e aula de framework.

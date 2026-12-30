@@ -205,5 +205,4 @@ cadastro.
 | [`docs/architecture-pensa-comigo.md`](docs/architecture-pensa-comigo.md) | Arquitetura completa, schema e decisões numeradas |
 | [`docs/adr/`](docs/adr) | Architecture Decision Records |
 | [`.scratch/backend-mvp/`](.scratch/backend-mvp) | Spec do MVP e issues fatiadas |
-| [`.teach/lessons/`](.teach/lessons) | Aulas que acompanharam a construção, fatia por fatia |
 | [`CLAUDE.md`](CLAUDE.md) | Convenções para agentes trabalhando neste repo |
