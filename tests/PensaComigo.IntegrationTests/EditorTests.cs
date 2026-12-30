@@ -131,6 +131,30 @@ public class EditorTests(PensaComigoApiFactory factory) : IClassFixture<PensaCom
         Assert.Equal(StatusPost.Agendado, doAutor.Items.Single().Status);
     }
 
+    /// <summary>Nenhum job publica: o filtro do feed e a leitura decidem pela data, na hora.</summary>
+    [Fact]
+    public async Task Agendado_vencido_aparece_pro_publico_e_continua_agendado()
+    {
+        var client = await ClienteAutenticadoAsync();
+        var marca = Guid.NewGuid().ToString("N")[..8];
+        var criado = await CriarPostAsync(client, $"Vencido {marca}", corpoExtra: new
+        {
+            status = StatusPost.Agendado,
+            dataPublicacao = DateTime.UtcNow.AddDays(1),
+        });
+
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.Where(p => p.Id == criado.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.DataPublicacao, DateTime.UtcNow.AddMinutes(-1)));
+
+        var feed = await factory.CreateClient()
+            .GetFromJsonAsync<Pagina<PostResumoResponse>>($"/api/v1/posts?filter=titulo=*{marca}");
+        Assert.Equal(StatusPost.Agendado, Assert.Single(feed!.Items).Status);
+
+        Assert.Equal(HttpStatusCode.OK,
+            (await factory.CreateClient().GetAsync($"/api/v1/posts/{criado.Slug}")).StatusCode);
+    }
+
     [Fact]
     public async Task Agendar_sem_data_futura_devolve_422()
     {
