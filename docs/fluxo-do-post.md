@@ -52,7 +52,7 @@ A tabela descreve o que o código já fazia. Decisão do dono:
 2. **`AgendadoVencido` para `Rascunho` ou `Agendado` não anuncia `PostRemovido`.** O post sai do ar e quem está lendo não é avisado. De `Publicado`, avisa.
 3. **`AgendadoVencido` para `Publicado` anuncia `PostPublicado`** de um post que já estava no ar.
 4. **Editar um `AgendadoVencido` mantendo o status exige data futura**, o que tira o post do ar. Para corrigir uma vírgula, só publicando (item 3).
-5. **Deletar `Rascunho` ou `Agendado` anuncia `PostRemovido`** com o slug a todos os conectados, de um post que nunca foi público.
+5. **Deletar `Rascunho` ou `Agendado` anuncia `PostRemovido`** com o slug a todos os conectados, de um post que não está no ar (pode já ter estado, se voltou a `Rascunho` ou `Agendado`).
 6. **`Publicado` para `Agendado` troca a data da primeira publicação**, que o resto do código trata como congelada.
 7. **Rascunho guarda a data de um agendamento desistido.** Publicado depois dessa data, o post estreia no feed com a data antiga, fora do topo.
 
