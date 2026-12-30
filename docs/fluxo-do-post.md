@@ -28,9 +28,9 @@ stateDiagram-v2
     Agendado --> Publicado: Publicar / PostPublicado
     Agendado --> [*]: Deletar / PostRemovido
     Agendado --> AgendadoVencido: VencerData
-    AgendadoVencido --> Rascunho: SalvarRascunho
-    AgendadoVencido --> Agendado: Agendar
-    AgendadoVencido --> Publicado: Publicar / PostPublicado
+    AgendadoVencido --> Rascunho: SalvarRascunho / PostRemovido
+    AgendadoVencido --> Agendado: Agendar / PostRemovido
+    AgendadoVencido --> Publicado: Publicar
     AgendadoVencido --> [*]: Deletar / PostRemovido
     Publicado --> Rascunho: SalvarRascunho / PostRemovido
     Publicado --> Agendado: Agendar / PostRemovido
@@ -49,12 +49,10 @@ stateDiagram-v2
 A tabela descreve o que o código já fazia. Decisão do dono:
 
 1. **Agendado que vence não anuncia.** O post entra no ar e o feed aberto não fica sabendo.
-2. **`AgendadoVencido` para `Rascunho` ou `Agendado` não anuncia `PostRemovido`.** O post sai do ar e quem está lendo não é avisado. De `Publicado`, avisa.
-3. **`AgendadoVencido` para `Publicado` anuncia `PostPublicado`** de um post que já estava no ar.
-4. **Editar um `AgendadoVencido` mantendo o status exige data futura**, o que tira o post do ar. Para corrigir uma vírgula, só publicando (item 3).
-5. **Deletar `Rascunho` ou `Agendado` anuncia `PostRemovido`** com o slug a todos os conectados, de um post que não está no ar (pode já ter estado, se voltou a `Rascunho` ou `Agendado`).
-6. **`Publicado` para `Agendado` troca a data da primeira publicação**, que o resto do código trata como congelada.
-7. **Rascunho guarda a data de um agendamento desistido.** Publicado depois dessa data, o post estreia no feed com a data antiga, fora do topo.
+2. **Editar um `AgendadoVencido` mantendo o status exige data futura**, o que tira o post do ar. Para corrigir uma vírgula, só publicando.
+3. **Deletar `Rascunho` ou `Agendado` anuncia `PostRemovido`** com o slug a todos os conectados, de um post que não está no ar (pode já ter estado, se voltou a `Rascunho` ou `Agendado`).
+4. **`Publicado` para `Agendado` troca a data da primeira publicação**, que o resto do código trata como congelada.
+5. **Rascunho guarda a data de um agendamento desistido.** Publicado depois dessa data, o post estreia no feed com a data antiga, fora do topo.
 
 Fora da tabela, no mesmo assunto: curtir e comentar só conferem se o post existe, não se está no ar.
 

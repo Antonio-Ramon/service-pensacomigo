@@ -94,7 +94,9 @@ public class FluxoDoPostPropriedadesTests
                 await new EditarPostCommandHandler(repo, tags, null!, fila, relogio).Handle(
                     new EditarPostCommand(post.Id, Autor, "Meditar", null, "capa.webp", [], [], novo, [], null, escolhida), default);
 
-                var anuncio = Antigo.AnuncioAoEditar(status, novo, post);
+                var anuncio = Antigo.NoAr(status, data, relogio.Agora) && status == StatusPost.Agendado
+                    ? AnuncioDeAgendadoVencido(novo, post)
+                    : Antigo.AnuncioAoEditar(status, novo, post);
                 data = Antigo.DataAoEditar(novo, data, escolhida, relogio.Agora);
                 status = novo;
                 Igual(post, status, data, fila, anuncio);
@@ -106,6 +108,9 @@ public class FluxoDoPostPropriedadesTests
             Assert.Same(post, repo.Removido);
             Assert.Equal([new PostRemovido(post.Id, post.Slug)], fila.Drenar());
         }, iter: 20_000);
+
+    private static INotification[] AnuncioDeAgendadoVencido(StatusPost novo, Post post) =>
+        novo == StatusPost.Publicado ? [] : [new PostRemovido(post.Id, post.Slug)];
 
     /// <summary>O filtro do feed roda no banco; aqui ele é compilado e comparado com a regra antiga e com o estado.</summary>
     [Fact]

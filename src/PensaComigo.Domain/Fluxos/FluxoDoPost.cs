@@ -41,9 +41,9 @@ public static class FluxoDoPost
         new(EstadoPost.Agendado, EventoPost.Deletar, null, AnuncioPost.PostRemovido),
         new(EstadoPost.Agendado, EventoPost.VencerData, EstadoPost.AgendadoVencido, AnuncioPost.Nenhum),
 
-        new(EstadoPost.AgendadoVencido, EventoPost.SalvarRascunho, EstadoPost.Rascunho, AnuncioPost.Nenhum),
-        new(EstadoPost.AgendadoVencido, EventoPost.Agendar, EstadoPost.Agendado, AnuncioPost.Nenhum),
-        new(EstadoPost.AgendadoVencido, EventoPost.Publicar, EstadoPost.Publicado, AnuncioPost.PostPublicado),
+        new(EstadoPost.AgendadoVencido, EventoPost.SalvarRascunho, EstadoPost.Rascunho, AnuncioPost.PostRemovido),
+        new(EstadoPost.AgendadoVencido, EventoPost.Agendar, EstadoPost.Agendado, AnuncioPost.PostRemovido),
+        new(EstadoPost.AgendadoVencido, EventoPost.Publicar, EstadoPost.Publicado, AnuncioPost.Nenhum),
         new(EstadoPost.AgendadoVencido, EventoPost.Deletar, null, AnuncioPost.PostRemovido),
 
         new(EstadoPost.Publicado, EventoPost.SalvarRascunho, EstadoPost.Rascunho, AnuncioPost.PostRemovido),
