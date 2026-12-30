@@ -20,6 +20,9 @@ var depois = Arquivos(["ls-files", "-z", "--cached", "--others", "--exclude-stan
 var falhas = 0;
 var (linhasAntes, linhasDepois, mudados) = (0, 0, 0);
 
+foreach (var arquivo in Nomes(["diff", "--name-only", "--no-renames", "-z", commit, "--", .. pastas]).Where(a => !EhCSharp(a)))
+    Reprovar(arquivo, "não é .cs, então não há como provar");
+
 foreach (var arquivo in antes.Union(depois).Order(StringComparer.Ordinal))
 {
     if (!antes.Contains(arquivo) || !depois.Contains(arquivo))
@@ -48,7 +51,7 @@ foreach (var arquivo in antes.Union(depois).Order(StringComparer.Ordinal))
             Console.WriteLine($"{arquivo}:{c.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: {c.ToString().Trim()}");
 }
 
-Console.WriteLine($"{antes.Count} arquivos no commit, {mudados} com texto diferente, {falhas} com código diferente. Linhas de comentário: {linhasAntes} antes, {linhasDepois} depois.");
+Console.WriteLine($"{antes.Count} arquivos no commit, {mudados} com texto diferente, {falhas} reprovados. Linhas de comentário: {linhasAntes} antes, {linhasDepois} depois.");
 return antes.Count > 0 && falhas == 0 ? 0 : 1;
 
 void Reprovar(string arquivo, string motivo)
@@ -73,8 +76,11 @@ static IEnumerable<SyntaxTrivia> Comentarios(SyntaxTree arvore) =>
 static int LinhasDeComentario(SyntaxTree arvore) =>
     Comentarios(arvore).Sum(c => c.ToString().TrimEnd().Split('\n').Length);
 
-static HashSet<string> Arquivos(string[] argumentos) =>
-    [.. Git(argumentos).Split('\0').Where(a => a.EndsWith(".cs", StringComparison.Ordinal))];
+static HashSet<string> Arquivos(string[] argumentos) => [.. Nomes(argumentos).Where(EhCSharp)];
+
+static string[] Nomes(string[] argumentos) => Git(argumentos).Split('\0', StringSplitOptions.RemoveEmptyEntries);
+
+static bool EhCSharp(string arquivo) => arquivo.EndsWith(".cs", StringComparison.Ordinal);
 
 static string Git(string[] argumentos)
 {
