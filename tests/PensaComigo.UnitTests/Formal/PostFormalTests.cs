@@ -15,7 +15,7 @@ namespace PensaComigo.UnitTests.Formal;
 /// Dois pedidos do autor ao mesmo tempo (duas abas) mais o relógio vencendo a data, sobre os handlers de
 /// verdade, que executam <c>FluxoDoPost</c>. Regras: o post termina num dos <see cref="Inicios"/> ou
 /// deletado, e o feed avisado concorda com o status. No desenho com versão, todo início leva a
-/// outro início, então o resultado vale para qualquer quantidade de rodadas. No atual, só fora dos achados.
+/// outro início, então o resultado vale para qualquer quantidade de rodadas.
 /// Limites do modelo em <c>docs/verificacao-formal.md</c>.
 /// </summary>
 public class PostFormalTests
@@ -38,13 +38,8 @@ public class PostFormalTests
         (StatusPost.Publicado, Ontem),
     ];
 
-    /// <summary>
-    /// Achado conhecido: duas edições simultâneas do mesmo post. O EF grava só a coluna que cada uma mudou,
-    /// então o resultado mistura as duas. Corrigiu no handler? A lista encolhe. Só no
-    /// mapeamento do banco? Quem avisa é <c>ContraexemplosTests</c>; atualize <see cref="Banco"/> à mão.
-    /// </summary>
     [Fact]
-    public void Desenho_atual_so_erra_nas_corridas_conhecidas() =>
+    public void Sem_token_o_post_erra_nestas_corridas() =>
         Assert.Equal(
         [
             "[Rascunho sem data] agendar + publicar: feed avisado de publicado, termina fora do ar",
@@ -57,9 +52,8 @@ public class PostFormalTests
             "[Agendado com data futura] agendar + publicar: termina Publicado com data futura",
         ], Achados(comVersao: false));
 
-    /// <summary>Desenho candidato: os mesmos handlers com token de concorrência na linha do post.</summary>
     [Fact]
-    public void Desenho_com_versao_acerta_em_todas_as_ordens() => Assert.Empty(Achados(comVersao: true));
+    public void Com_token_acerta_em_todas_as_ordens() => Assert.Empty(Achados(comVersao: true));
 
     private static List<string> Achados(bool comVersao) =>
     [

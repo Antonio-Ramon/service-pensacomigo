@@ -56,7 +56,7 @@ public class ContraexemplosTests(PensaComigoApiFactory factory) : IClassFixture<
     }
 
     [Fact]
-    public async Task Publicar_durante_um_reagendamento_deixa_publicado_com_data_futura()
+    public async Task Publicar_durante_um_reagendamento_recusa_o_segundo()
     {
         var amanha = DateTime.UtcNow.AddDays(1);
         var post = await CriarPostAsync(StatusPost.Agendado, amanha);
@@ -67,12 +67,12 @@ public class ContraexemplosTests(PensaComigoApiFactory factory) : IClassFixture<
         var resp = await EditarAsync(atrasada, post, StatusPost.Agendado, amanha.AddDays(1));
 
         Assert.Equal(HttpStatusCode.OK, noMeio);
-        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, resp.StatusCode);
 
         using var scope = factory.Services.CreateScope();
         var salvo = await scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.AsNoTracking().FirstAsync(p => p.Id == post);
-        Assert.Equal(StatusPost.Publicado, salvo.Status); // certo: Agendado com esta data, ou 409 para o segundo
-        Assert.True(salvo.DataPublicacao > amanha);
+        Assert.Equal(StatusPost.Publicado, salvo.Status);
+        Assert.True(salvo.DataPublicacao <= DateTime.UtcNow);
     }
 
     [Fact]
@@ -89,6 +89,29 @@ public class ContraexemplosTests(PensaComigoApiFactory factory) : IClassFixture<
 
         Assert.All(respostas, r => Assert.Contains(r.StatusCode, new[] { HttpStatusCode.NoContent, HttpStatusCode.Conflict }));
         Assert.Equal((3, 3), await ContadorECurtidasAsync(post));
+    }
+
+    [Fact]
+    public async Task Curtida_e_visualizacao_durante_uma_edicao_nao_geram_conflito()
+    {
+        var post = await CriarPostAsync(StatusPost.Publicado, DateTime.UtcNow);
+        string slug;
+        using (var scope = factory.Services.CreateScope())
+            slug = (await scope.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.AsNoTracking().FirstAsync(p => p.Id == post)).Slug;
+
+        HttpStatusCode[] noMeio = [];
+        using var atrasada = ApiQuePara("post_tags", async () => noMeio =
+        [
+            (await Visitante(factory.CreateClient(), $"teste-{Guid.NewGuid():N}/1.0").PostAsync($"/api/v1/posts/{post}/curtidas", null)).StatusCode,
+            (await factory.CreateClient().GetAsync($"/api/v1/posts/{slug}")).StatusCode,
+        ]);
+        var resp = await EditarAsync(atrasada, post, StatusPost.Publicado, null);
+
+        Assert.Equal([HttpStatusCode.NoContent, HttpStatusCode.OK], noMeio);
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        using var depois = factory.Services.CreateScope();
+        var salvo = await depois.ServiceProvider.GetRequiredService<PensaComigoDbContext>().Posts.AsNoTracking().FirstAsync(p => p.Id == post);
+        Assert.Equal(("Editado", 1, 1), (salvo.Titulo, salvo.QtdCurtidas, salvo.QtdVisualizacoes));
     }
 
     /// <summary>A mesma API e o mesmo banco, mas parando logo depois da primeira consulta com <paramref name="trecho"/>.</summary>
