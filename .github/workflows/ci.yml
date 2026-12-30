@@ -99,8 +99,9 @@ jobs:
       - name: Gerar o relatório
         run: |
           gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[].filename' > alterados.txt
+          gh api "repos/$GH_REPO/contents/docs/fluxo-do-post.md?ref=${{ github.event.pull_request.base.sha }}" -H "Accept: application/vnd.github.raw" > fluxo-base.md || : > fluxo-base.md
           dotnet build tools/PensaComigo.Evidencia -c Release --nologo -v q
-          dotnet run --project tools/PensaComigo.Evidencia -c Release --no-build -- relatorio resultados alterados.txt > relatorio.md
+          dotnet run --project tools/PensaComigo.Evidencia -c Release --no-build -- relatorio resultados alterados.txt fluxo-base.md > relatorio.md
           cat relatorio.md >> "$GITHUB_STEP_SUMMARY"
         env:
           COMMIT: ${{ github.event.pull_request.head.sha }}
