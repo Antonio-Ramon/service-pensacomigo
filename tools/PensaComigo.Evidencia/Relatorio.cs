@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace PensaComigo.Evidencia;
@@ -8,12 +9,12 @@ namespace PensaComigo.Evidencia;
 /// <param name="Trx">Conteúdo do arquivo TRX; null quando o job não roda testes ou não chegou a gerá-lo.</param>
 public sealed record Check(string Nome, string Conclusao, bool RodaTestes = false, string? Trx = null);
 
-public static class Relatorio
+public static partial class Relatorio
 {
     private const int MaximoListado = 20;
 
     public static string Gerar(
-        MapaDeFuncionalidades mapa, IReadOnlyCollection<string> arquivos, IEnumerable<Check> checks, string commit)
+        MapaDeFuncionalidades mapa, IReadOnlyCollection<string> arquivos, IEnumerable<Check> checks, string commit, string fluxoDoPost)
     {
         var md = new StringBuilder();
         var falhas = new List<string>();
@@ -51,6 +52,13 @@ public static class Relatorio
                 md.Append(CultureInfo.InvariantCulture, $"| `{rota.Id}` | `{rota.Metodo} {rota.Caminho}` | {rota.Acesso} |\n");
         }
 
+        if (arquivos.Any(TocaOFluxoDoPost))
+        {
+            md.Append("\n### Fluxo do post\n\n");
+            md.Append("O PR toca este fluxo. Diagrama de `docs/fluxo-do-post.md`; só vale com os testes unitários aprovados, que o comparam com a tabela do código.\n\n");
+            md.Append(Diagrama().Match(fluxoDoPost.ReplaceLineEndings("\n")) is { Success: true } d ? d.Value : "⚠️ Diagrama não encontrado.").Append('\n');
+        }
+
         // Persistência, Program.cs e afins não pertencem a uma funcionalidade só.
         Listar(md, "Código compartilhado: pode afetar qualquer funcionalidade",
             [.. arquivos.Where(a => a.StartsWith("src/", StringComparison.Ordinal) && !mapa.TemDono(a))]);
@@ -60,6 +68,22 @@ public static class Relatorio
 
         return md.ToString();
     }
+
+    private static bool TocaOFluxoDoPost(string arquivo) => FluxoDoPost.Any(c => arquivo.StartsWith(c, StringComparison.Ordinal));
+
+    /// <summary>Quem declara, executa ou consulta o estado do post. Pasta termina em barra.</summary>
+    public static readonly IReadOnlyList<string> FluxoDoPost =
+    [
+        "docs/fluxo-do-post.md",
+        "src/PensaComigo.Application/Posts/",
+        "src/PensaComigo.Domain/Entities/Post.cs",
+        "src/PensaComigo.Domain/Enums/StatusPost.cs",
+        "src/PensaComigo.Domain/Fluxos/",
+        "src/PensaComigo.Persistence/Repositories/PostRepository.cs",
+    ];
+
+    [GeneratedRegex("```mermaid\n.*?```", RegexOptions.Singleline)]
+    private static partial Regex Diagrama();
 
     private static bool DefineRegra(string arquivo) =>
         arquivo is ".editorconfig" or "docs/regras-hard.md" or "CLAUDE.md"

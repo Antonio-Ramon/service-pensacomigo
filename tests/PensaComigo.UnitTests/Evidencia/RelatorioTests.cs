@@ -38,7 +38,19 @@ public class RelatorioTests
         Assert.Equal(avisa, Gerar([arquivo]).Contains("Arquivos de regra alterados", StringComparison.Ordinal));
 
     private static string Gerar(string[] arquivos, params Check[] checks) =>
-        Relatorio.Gerar(Mapa, arquivos, checks, "abc123");
+        Relatorio.Gerar(Mapa, arquivos, checks, "abc123", "# Fluxo\n```mermaid\nstateDiagram-v2\n    [*] --> A\n```\nfim");
+
+    [Theory]
+    [InlineData("src/PensaComigo.Domain/Fluxos/FluxoDoPost.cs", true)]
+    [InlineData("src/PensaComigo.Application/Posts/Editar/EditarPostCommandHandler.cs", true)]
+    [InlineData("src/PensaComigo.Application/Tags/TagResponse.cs", false)]
+    public void Mostra_o_diagrama_so_quando_o_pr_toca_o_fluxo_do_post(string arquivo, bool mostra) =>
+        Assert.Equal(mostra, Gerar([arquivo]).Contains("```mermaid\nstateDiagram-v2\n    [*] --> A\n```\n", StringComparison.Ordinal));
+
+    /// <summary>Caminho renomeado deixaria de disparar o diagrama sem ninguém ver.</summary>
+    [Fact]
+    public void Todo_caminho_do_fluxo_do_post_existe() =>
+        Assert.All(Relatorio.FluxoDoPost, c => Assert.True(Path.Exists(Path.Combine(Arquitetura.Codigo.Raiz, c)), c));
 
     [Fact]
     public void Mostra_contagem_e_nome_do_teste_que_reprovou()
